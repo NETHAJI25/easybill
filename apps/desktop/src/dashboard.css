@@ -1426,7 +1426,7 @@ body {
   position: relative;
 }
 
-.auth-input-group svg {
+.auth-input-group > svg {
   position: absolute;
   left: 14px;
   top: 50%;
