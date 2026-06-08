@@ -1,9 +1,15 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Lock, User, Phone, LogIn, UserPlus } from 'lucide-react';
+import { Mail, Lock, User, Phone } from 'lucide-react';
 
 export default function Auth({ onLogin }) {
   const [isLogin, setIsLogin] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
+  const [isHoveringBilly, setIsHoveringBilly] = useState(false);
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false);
+  const cardRef = useRef(null);
+
+  const shouldCloseEyes = isHoveringBilly || isPasswordFocused;
 
   // Handlers
   const handleSubmit = (e) => {
@@ -11,14 +17,101 @@ export default function Auth({ onLogin }) {
     onLogin();
   };
 
+  const handleMouseMove = (e) => {
+    // Background Parallax
+    const px = (e.clientX / window.innerWidth - 0.5) * 30;
+    const py = (e.clientY / window.innerHeight - 0.5) * 30;
+    document.documentElement.style.setProperty('--parallax-x', `${px}px`);
+    document.documentElement.style.setProperty('--parallax-y', `${py}px`);
+
+    // Card Spotlight
+    if (cardRef.current) {
+      const rect = cardRef.current.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      cardRef.current.style.setProperty('--mouse-x', `${x}px`);
+      cardRef.current.style.setProperty('--mouse-y', `${y}px`);
+    }
+  };
+
   return (
-    <div className="auth-layout">
+    <div className="auth-layout" onMouseMove={handleMouseMove}>
       {/* Background with geometric shapes and animated color */}
       <div className="auth-bg-layer">
         <div className="auth-geometric-shape shape-1" />
         <div className="auth-geometric-shape shape-2" />
         <div className="auth-geometric-shape shape-3" />
       </div>
+
+      {/* Billy Peeking from the Bottom! */}
+      <motion.div
+        style={{
+          position: 'absolute',
+          bottom: '-280px', // Hidden far below the screen
+          right: '20px', // Snug in the right-most corner
+          zIndex: 20,
+          transformOrigin: 'bottom center',
+          cursor: 'pointer' // Shows it's interactive
+        }}
+        onMouseEnter={() => setIsHoveringBilly(true)}
+        onMouseLeave={() => setIsHoveringBilly(false)}
+        initial={{ y: 0, rotate: 0 }}
+        animate={{ 
+          y: -260, // Popped up consistently on both screens
+          rotate: [0, 3, -3, 0] // Sways slightly side to side
+        }}
+        transition={{ 
+          y: { delay: 0.5, type: 'spring', damping: 12, stiffness: 50 },
+          rotate: { delay: 1, duration: 6, repeat: Infinity, ease: 'easeInOut' }
+        }}
+      >
+        <svg width="180" height="234" viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          {/* Main Body */}
+          <rect x="10" y="10" width="80" height="110" rx="12" fill="white" stroke="var(--clr-primary)" strokeWidth="6" />
+          
+          {/* Document Lines */}
+          <path d="M25 35H75" stroke="var(--clr-primary-light)" strokeWidth="6" strokeLinecap="round" />
+          <path d="M25 55H60" stroke="var(--clr-primary-light)" strokeWidth="6" strokeLinecap="round" />
+          
+          {/* Eyes Logic */}
+          {shouldCloseEyes ? (
+            <g stroke="var(--clr-text)" strokeWidth="2" strokeLinecap="round" fill="none">
+              {/* Left Eye Closed with Eyelashes */}
+              <path d="M30 80 Q35 76 40 80" />
+              <path d="M32 78 L30 82" strokeWidth="1.5" />
+              <path d="M35 77 L35 81" strokeWidth="1.5" />
+              <path d="M38 78 L40 82" strokeWidth="1.5" />
+              
+              {/* Right Eye Closed with Eyelashes */}
+              <path d="M60 80 Q65 76 70 80" />
+              <path d="M62 78 L60 82" strokeWidth="1.5" />
+              <path d="M65 77 L65 81" strokeWidth="1.5" />
+              <path d="M68 78 L70 82" strokeWidth="1.5" />
+            </g>
+          ) : (
+            /* Blinking & Tracking Eyes (Open) */
+            <motion.g 
+              animate={{ scaleY: [1, 1, 0.1, 1, 1] }} 
+              transition={{ duration: 4, repeat: Infinity, times: [0, 0.45, 0.5, 0.55, 1], ease: "linear" }} 
+              style={{ transformOrigin: "50px 80px" }}
+            >
+              <g style={{ transform: 'translate(calc(var(--parallax-x, 0) * 0.2), calc(var(--parallax-y, 0) * 0.2))' }}>
+                <circle cx="35" cy="80" r="5" fill="var(--clr-text)" />
+                <circle cx="65" cy="80" r="5" fill="var(--clr-text)" />
+                <circle cx="33" cy="78" r="2" fill="white" />
+                <circle cx="63" cy="78" r="2" fill="white" />
+              </g>
+            </motion.g>
+          )}
+          
+          {/* Happy Smile */}
+          <path d="M42 95C46 100 54 100 58 95" stroke="var(--clr-accent)" strokeWidth="5" strokeLinecap="round" />
+          
+          {/* Round Rosy Cheeks */}
+          <circle cx="23" cy="86" r="4.5" fill="var(--clr-accent)" opacity="0.3" />
+          <circle cx="77" cy="86" r="4.5" fill="var(--clr-accent)" opacity="0.3" />
+        </svg>
+      </motion.div>
 
       {/* Main Centered Card */}
       <motion.div 
@@ -27,16 +120,19 @@ export default function Auth({ onLogin }) {
         transition={{ duration: 0.6, ease: "easeOut" }}
         className="auth-card-container"
       >
-        <motion.div layout className="auth-card">
+        <motion.div layout className="auth-card" ref={cardRef}>
           
           <motion.div layout className="auth-header">
             <motion.div 
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 200, damping: 15 }}
-              className="auth-icon-wrapper"
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginBottom: '20px' }}
             >
-              {isLogin ? <LogIn /> : <UserPlus />}
+              <div className="auth-icon-wrapper" style={{ margin: 0, width: '42px', height: '42px', borderRadius: '12px' }}>
+                <span style={{ fontSize: '20px', fontWeight: '800', color: 'white' }}>E</span>
+              </div>
+              <span style={{ fontFamily: 'var(--font-heading)', fontSize: '24px', fontWeight: '800', color: 'var(--clr-text)', letterSpacing: '-0.5px' }}>EasyBill</span>
             </motion.div>
             <h2 className="auth-title">
               {isLogin ? 'Welcome Back' : 'Create Account'}
@@ -100,11 +196,21 @@ export default function Auth({ onLogin }) {
               <motion.div layout className="auth-input-group">
                 <Lock />
                 <input 
-                  type="password" 
+                  type={showPassword ? "text" : "password"} 
                   placeholder="Password" 
                   className="auth-input"
                   required
+                  onFocus={() => setIsPasswordFocused(true)}
+                  onBlur={() => setIsPasswordFocused(false)}
                 />
+                <button 
+                  type="button"
+                  className="auth-link" 
+                  style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', padding: '4px' }}
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
               </motion.div>
 
               {isLogin && (
