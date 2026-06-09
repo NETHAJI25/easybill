@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import Inventory from './Inventory';
 import "./dashboard.css";
 
 /* ═══════════════════════════════════════
@@ -97,6 +98,24 @@ const IconCheckCircle = (p) => (
 
 const IconAlertCircle = (p) => (
   <Icon {...p}><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></Icon>
+);
+
+const IconBilly = (p) => (
+  <svg width={p.size || 32} height={p.size ? (p.size * 1.3) : 42} viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg" {...p}>
+    <rect x="13" y="13" width="80" height="110" rx="12" fill="rgba(0,0,0,0.15)" />
+    <rect x="10" y="10" width="80" height="110" rx="12" fill="white" stroke="var(--clr-primary)" strokeWidth="6" />
+    <path d="M25 35H75" stroke="#94A3B8" opacity="0.6" strokeWidth="6" strokeLinecap="round" />
+    <path d="M25 55H60" stroke="#94A3B8" opacity="0.6" strokeWidth="6" strokeLinecap="round" />
+    <g className="billy-eyes" style={{ transformOrigin: "50px 80px" }}>
+      <circle cx="35" cy="80" r="5" fill="#1E293B" />
+      <circle cx="65" cy="80" r="5" fill="#1E293B" />
+      <circle cx="33" cy="78" r="1.5" fill="white" />
+      <circle cx="63" cy="78" r="1.5" fill="white" />
+    </g>
+    <path d="M42 95C46 100 54 100 58 95" stroke="#F59E0B" strokeWidth="5" strokeLinecap="round" />
+    <circle cx="23" cy="86" r="4.5" fill="#F59E0B" opacity="0.4" />
+    <circle cx="77" cy="86" r="4.5" fill="#F59E0B" opacity="0.4" />
+  </svg>
 );
 
 const IconUser = (p) => (
@@ -307,7 +326,7 @@ function getFormattedDate(d = new Date()) {
   const minutes = String(d.getMinutes()).padStart(2, '0');
   const seconds = String(d.getSeconds()).padStart(2, '0');
   const ampm = d.getHours() >= 12 ? 'PM' : 'AM';
-  
+
   return `${days[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${monthNames[d.getMonth()]} ${d.getFullYear()} • ${hours}:${minutes}:${seconds} ${ampm}`;
 }
 
@@ -340,6 +359,9 @@ export default function Dashboard() {
   // Report State
   const [selectedReportType, setSelectedReportType] = useState("invoices");
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+
+  // Billy AI Message State
+  const [billyMessage, setBillyMessage] = useState("");
 
   useEffect(() => {
     const saved = localStorage.getItem("easybill_dashboard_kpis");
@@ -476,467 +498,485 @@ export default function Dashboard() {
 
         {/* Content */}
         <div className="content">
-
-          {/* Welcome Banner */}
-          <div className="welcome-banner">
-            <div className="welcome-banner__mesh" />
-            <div className="welcome-banner__pattern" />
-            <div className="welcome-banner__content">
-              <div>
-                <div className="welcome-banner__greeting">
-                  {getGreeting()}, Sakthivel 👋
-                </div>
-                <div className="welcome-banner__sub">
-                  Here's what's happening with your business today
-                </div>
-              </div>
-              <div className="welcome-banner__illustration">
-                <div className="welcome-banner__stat-pill">
-                  <div className="welcome-banner__stat-pill-value">₹2.4L</div>
-                  <div className="welcome-banner__stat-pill-label">Revenue</div>
-                </div>
-                <div className="welcome-banner__stat-pill">
-                  <div className="welcome-banner__stat-pill-value">184</div>
-                  <div className="welcome-banner__stat-pill-label">Invoices</div>
-                </div>
-                <div className="welcome-banner__stat-pill">
-                  <div className="welcome-banner__stat-pill-value">98%</div>
-                  <div className="welcome-banner__stat-pill-label">Paid Rate</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Stats Header */}
-          <div className="stats-header">
-            <h2 className="section-title">Overview</h2>
-            <button className="btn-outline" onClick={() => setIsKpiModalOpen(true)}>
-              <IconSliders size={14} />
-              Customize KPIs
-            </button>
-          </div>
-
-          {/* Stats */}
-          <div className="stats-grid">
-            {activeKpis.map((s, i) => {
-              const StatIcon = statIcons[s.iconType];
-              const displayValue = simulateNewUser ? (s.value.startsWith("₹") ? "₹0" : "0") : s.value;
-              const displayChange = simulateNewUser ? "0%" : s.change;
-              const displayUp = simulateNewUser ? true : s.up;
-
-              return (
-                <div key={i} className="stat-card">
-                  <div className="stat-card__shimmer" />
-                  <div className={`stat-card__corner stat-card__corner--${s.iconType}`} />
-                  <div className="stat-card__header">
-                    <div className={`stat-card__icon stat-card__icon--${s.iconType}`}>
-                      <StatIcon size={20} />
+          {active === "Products" ? (
+            <Inventory simulateNewUser={simulateNewUser} />
+          ) : (
+            <>
+              {/* Welcome Banner */}
+              <div className="welcome-banner">
+                <div className="welcome-banner__mesh" />
+                <div className="welcome-banner__pattern" />
+                <div className="welcome-banner__content">
+                  <div>
+                    <div className="welcome-banner__greeting">
+                      {getGreeting()}, Sakthivel 👋
                     </div>
-                    <span className="stat-card__label">{s.label}</span>
+                    <div className="welcome-banner__sub">
+                      Here's what's happening with your business today
+                    </div>
                   </div>
-                  <div className="stat-card__value">{displayValue}</div>
-                  <div className="stat-card__footer">
-                    <span className={`stat-card__badge ${displayUp ? "stat-card__badge--up" : "stat-card__badge--down"}`}>
-                      {displayUp ? <IconTrendingUp size={12} /> : <IconTrendingDown size={12} />}
-                      {displayChange}
-                    </span>
-                    <span className="stat-card__sub">{s.sub}</span>
+                  <div className="welcome-banner__illustration">
+                    <div className="welcome-banner__stat-pill">
+                      <div className="welcome-banner__stat-pill-value">₹2.4L</div>
+                      <div className="welcome-banner__stat-pill-label">Revenue</div>
+                    </div>
+                    <div className="welcome-banner__stat-pill">
+                      <div className="welcome-banner__stat-pill-value">184</div>
+                      <div className="welcome-banner__stat-pill-label">Invoices</div>
+                    </div>
+                    <div className="welcome-banner__stat-pill">
+                      <div className="welcome-banner__stat-pill-value">98%</div>
+                      <div className="welcome-banner__stat-pill-label">Paid Rate</div>
+                    </div>
                   </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
 
-          {/* Chart + Quick Actions */}
-          <div className="two-col-grid">
-
-            {/* Area Chart */}
-            <div className="chart-card" style={{ display: 'flex', flexDirection: 'column' }}>
-              <div className="chart-card__header">
-                <div>
-                  <div className="chart-card__title">Overview</div>
-                  <div className="chart-card__subtitle">Monthly performance — {selectedChartYear}</div>
-                </div>
-                <button className="btn-outline" onClick={() => setIsChartModalOpen(true)}>
-                  <IconSettings size={14} />
-                  Customize Chart
+              {/* Stats Header */}
+              <div className="stats-header">
+                <h2 className="section-title">Overview</h2>
+                <button className="btn-outline" onClick={() => setIsKpiModalOpen(true)}>
+                  <IconSliders size={14} />
+                  Customize KPIs
                 </button>
               </div>
-              <div className="chart-area-container" style={{ position: 'relative', width: '100%', flex: 1, minHeight: '240px', marginTop: '16px' }}>
-                <div style={{ position: 'absolute', inset: 0, opacity: simulateNewUser ? 0.15 : 1, transition: 'opacity 0.3s', pointerEvents: simulateNewUser ? 'none' : 'auto' }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={simulateNewUser ? chartDataByYear["2025"] : currentChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                      <defs>
-                        {chartMetrics.map(m => (
-                          <linearGradient key={m.id} id={`color-${m.id}`} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor={m.color} stopOpacity={0.3} />
-                            <stop offset="95%" stopColor={m.color} stopOpacity={0} />
-                          </linearGradient>
-                        ))}
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--clr-border)" opacity={0.5} />
-                      <XAxis
-                        dataKey="month"
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fill: 'var(--clr-text-muted)', fontSize: 12 }}
-                        dy={10}
-                      />
-                      <YAxis
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fill: 'var(--clr-text-muted)', fontSize: 12 }}
-                        tickFormatter={(val) => `₹${val / 1000}k`}
-                      />
-                      <Tooltip content={<CustomTooltip selectedYear={selectedChartYear} />} cursor={{ stroke: 'var(--clr-border)', strokeWidth: 1, strokeDasharray: '4 4' }} />
-                      {chartMetrics.filter(m => m.id === (simulateNewUser ? "revenue" : selectedChartMetric)).map(m => (
-                        <Area
-                          key={m.id}
-                          type="natural"
-                          dataKey={m.id}
-                          stroke={m.stroke}
-                          strokeWidth={3}
-                          fillOpacity={1}
-                          fill={`url(#color-${m.id})`}
-                          activeDot={{ r: 6, strokeWidth: 0, fill: m.stroke }}
-                        />
-                      ))}
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-                
-                {simulateNewUser && (
-                  <div className="empty-state" style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'transparent', border: 'none' }}>
-                    <div className="empty-state__icon-wrapper">
-                      <div className="empty-state__icon-glow" />
-                      <div className="empty-state__icon"><IconBarChart size={32} /></div>
-                    </div>
-                    <div className="empty-state__title">No data to display</div>
-                    <div className="empty-state__desc">Create your first invoice to unlock revenue trends and insights.</div>
-                    <button className="empty-state__btn">Create Invoice</button>
-                  </div>
-                )}
-                </div>
-              </div>
 
-              {/* Quick Actions */}
-              <div className="quick-actions">
-                <div className="quick-actions__title">Quick Actions</div>
-                <div className="quick-actions__subtitle">Common tasks</div>
-                {quickActions.map((a, i) => {
-                  const ActionIcon = a.icon;
+              {/* Stats */}
+              <div className="stats-grid">
+                {activeKpis.map((s, i) => {
+                  const StatIcon = statIcons[s.iconType];
+                  const displayValue = simulateNewUser ? (s.value.startsWith("₹") ? "₹0" : "0") : s.value;
+                  const displayChange = simulateNewUser ? "0%" : s.change;
+                  const displayUp = simulateNewUser ? true : s.up;
+
                   return (
-                    <div key={i} className="quick-action-item">
-                      <div
-                        className="quick-action-item__icon"
-                        style={{ background: a.bg, color: a.color }}
-                      >
-                        <ActionIcon size={18} />
+                    <div key={i} className="stat-card">
+                      <div className="stat-card__shimmer" />
+                      <div className={`stat-card__corner stat-card__corner--${s.iconType}`} />
+                      <div className="stat-card__header">
+                        <div className={`stat-card__icon stat-card__icon--${s.iconType}`}>
+                          <StatIcon size={20} />
+                        </div>
+                        <span className="stat-card__label">{s.label}</span>
                       </div>
-                      <span className="quick-action-item__label">{a.label}</span>
-                      <IconArrowRight className="quick-action-item__arrow" size={16} />
+                      <div className="stat-card__value">{displayValue}</div>
+                      <div className="stat-card__footer">
+                        <span className={`stat-card__badge ${displayUp ? "stat-card__badge--up" : "stat-card__badge--down"}`}>
+                          {displayUp ? <IconTrendingUp size={12} /> : <IconTrendingDown size={12} />}
+                          {displayChange}
+                        </span>
+                        <span className="stat-card__sub">{s.sub}</span>
+                      </div>
                     </div>
                   );
                 })}
               </div>
-            </div>
 
-            {/* Invoices + Timeline */}
-            <div className="bottom-grid">
+              {/* Chart + Quick Actions */}
+              <div className="two-col-grid">
 
-              {/* Recent Report Table */}
-              <div className="invoices-card">
-                <div className="invoices-card__header">
-                  <div>
-                    <div className="invoices-card__title">
-                      {selectedReportType === 'invoices' && 'Recent Invoices'}
-                      {selectedReportType === 'customers' && 'Recent Customers'}
-                      {selectedReportType === 'suppliers' && 'Recent Suppliers'}
-                      {selectedReportType === 'products' && 'Recent Products'}
+                {/* Area Chart */}
+                <div className="chart-card" style={{ display: 'flex', flexDirection: 'column' }}>
+                  <div className="chart-card__header">
+                    <div>
+                      <div className="chart-card__title">Overview</div>
+                      <div className="chart-card__subtitle">Monthly performance — {selectedChartYear}</div>
                     </div>
-                    <div className="invoices-card__subtitle">Last 6 records</div>
-                  </div>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <button className="btn-outline" onClick={() => setIsReportModalOpen(true)}>
+                    <button className="btn-outline" onClick={() => setIsChartModalOpen(true)}>
                       <IconSettings size={14} />
-                      Customize
+                      Customize Chart
                     </button>
-                    <button className="invoices-card__view-all">View all</button>
                   </div>
-                </div>
-                <table className="invoices-table">
-                  <thead>
-                    <tr>
-                      {selectedReportType === 'invoices' && (
-                        <><th>Invoice</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th><th></th></>
-                      )}
-                      {selectedReportType === 'customers' && (
-                        <><th>ID</th><th>Customer Name</th><th>Email</th><th>Total Billed</th><th>Status</th><th></th></>
-                      )}
-                      {selectedReportType === 'suppliers' && (
-                        <><th>ID</th><th>Supplier Name</th><th>Category</th><th>Balance</th><th>Status</th><th></th></>
-                      )}
-                      {selectedReportType === 'products' && (
-                        <><th>SKU</th><th>Product Name</th><th>Stock</th><th>Price</th><th>Status</th><th></th></>
-                      )}
-                    </tr>
-                  </thead>
-                  {simulateNewUser ? (
-                    <tbody>
-                      <tr>
-                        <td colSpan="6">
-                          <div className="empty-state empty-state--sm" style={{ padding: '40px 0' }}>
-                            <div className="empty-state__icon-wrapper">
-                              <div className="empty-state__icon"><IconFileText size={24} /></div>
-                            </div>
-                            <div className="empty-state__title">No data available</div>
-                            <div className="empty-state__desc" style={{ marginBottom: '20px' }}>You haven't generated any data for this report yet.</div>
-                            <button className="empty-state__btn">
-                              {selectedReportType === 'invoices' && 'Create Invoice'}
-                              {selectedReportType === 'customers' && 'Add Customer'}
-                              {selectedReportType === 'suppliers' && 'Add Supplier'}
-                              {selectedReportType === 'products' && 'Add Product'}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  ) : (
-                    <tbody>
-                      {selectedReportType === 'invoices' && recentInvoices.map((inv, i) => (
-                        <tr key={i}>
-                          <td className="invoices-table__id">{inv.id}</td>
-                          <td className="invoices-table__customer">{inv.customer}</td>
-                          <td className="invoices-table__amount">{inv.amount}</td>
-                          <td>
-                            <span className={`status-badge status-badge--${inv.status.toLowerCase().replace(/ /g, '-')}`}>
-                              <span className="status-badge__dot" />
-                              {inv.status}
-                            </span>
-                          </td>
-                          <td className="invoices-table__date">{inv.date}</td>
-                          <td>
-                            <button className="invoices-table__view-btn">View</button>
-                          </td>
-                        </tr>
-                      ))}
-                      {selectedReportType === 'customers' && recentCustomers.map((cus, i) => (
-                        <tr key={i}>
-                          <td className="invoices-table__id">{cus.id}</td>
-                          <td className="invoices-table__customer">{cus.name}</td>
-                          <td className="invoices-table__amount" style={{ fontWeight: 400 }}>{cus.email}</td>
-                          <td className="invoices-table__amount">{cus.billed}</td>
-                          <td>
-                            <span className={`status-badge status-badge--${cus.status.toLowerCase().replace(/ /g, '-')}`}>
-                              <span className="status-badge__dot" />
-                              {cus.status}
-                            </span>
-                          </td>
-                          <td>
-                            <button className="invoices-table__view-btn">View</button>
-                          </td>
-                        </tr>
-                      ))}
-                      {selectedReportType === 'suppliers' && recentSuppliers.map((sup, i) => (
-                        <tr key={i}>
-                          <td className="invoices-table__id">{sup.id}</td>
-                          <td className="invoices-table__customer">{sup.name}</td>
-                          <td className="invoices-table__amount" style={{ fontWeight: 400 }}>{sup.category}</td>
-                          <td className="invoices-table__amount">{sup.balance}</td>
-                          <td>
-                            <span className={`status-badge status-badge--${sup.status.toLowerCase().replace(/ /g, '-')}`}>
-                              <span className="status-badge__dot" />
-                              {sup.status}
-                            </span>
-                          </td>
-                          <td>
-                            <button className="invoices-table__view-btn">View</button>
-                          </td>
-                        </tr>
-                      ))}
-                      {selectedReportType === 'products' && recentProducts.map((prd, i) => (
-                        <tr key={i}>
-                          <td className="invoices-table__id">{prd.sku}</td>
-                          <td className="invoices-table__customer">{prd.name}</td>
-                          <td className="invoices-table__amount">{prd.stock} units</td>
-                          <td className="invoices-table__amount">{prd.price}</td>
-                          <td>
-                            <span className={`status-badge status-badge--${prd.status.toLowerCase().replace(/ /g, '-')}`}>
-                              <span className="status-badge__dot" />
-                              {prd.status}
-                            </span>
-                          </td>
-                          <td>
-                            <button className="invoices-table__view-btn">View</button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  )}
-                </table>
-              </div>
-
-              {/* Activity Timeline */}
-              <div className="timeline-card" style={{ position: 'relative' }}>
-                <div className="timeline-card__header">
-                  <div className="timeline-card__title">Activity</div>
-                  <div className={`timeline-card__live ${simulateNewUser ? 'offline' : ''}`}>
-                    <div className={`timeline-card__live-dot ${simulateNewUser ? 'offline' : ''}`} />
-                    {simulateNewUser ? 'Offline' : 'Live'}
-                  </div>
-                </div>
-                <div className="timeline-card__subtitle">Recent activity feed</div>
-                <div className="timeline-list">
-                  {simulateNewUser ? (
-                    <div className="empty-state empty-state--sm" style={{ marginTop: '24px' }}>
-                      <div className="empty-state__icon-wrapper">
-                        <div className="empty-state__icon"><IconClock size={24} /></div>
-                      </div>
-                      <div className="empty-state__title">No activity</div>
-                      <div className="empty-state__desc">Your recent notifications will appear here.</div>
+                  <div className="chart-area-container" style={{ position: 'relative', width: '100%', flex: 1, minHeight: '240px', marginTop: '16px' }}>
+                    <div style={{ position: 'absolute', inset: 0, opacity: simulateNewUser ? 0.15 : 1, transition: 'opacity 0.3s', pointerEvents: simulateNewUser ? 'none' : 'auto' }}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={simulateNewUser ? chartDataByYear["2025"] : currentChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                          <defs>
+                            {chartMetrics.map(m => (
+                              <linearGradient key={m.id} id={`color-${m.id}`} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor={m.color} stopOpacity={0.3} />
+                                <stop offset="95%" stopColor={m.color} stopOpacity={0} />
+                              </linearGradient>
+                            ))}
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--clr-border)" opacity={0.5} />
+                          <XAxis
+                            dataKey="month"
+                            axisLine={false}
+                            tickLine={false}
+                            tick={{ fill: 'var(--clr-text-muted)', fontSize: 12 }}
+                            dy={10}
+                          />
+                          <YAxis
+                            axisLine={false}
+                            tickLine={false}
+                            tick={{ fill: 'var(--clr-text-muted)', fontSize: 12 }}
+                            tickFormatter={(val) => `₹${val / 1000}k`}
+                          />
+                          <Tooltip content={<CustomTooltip selectedYear={selectedChartYear} />} cursor={{ stroke: 'var(--clr-border)', strokeWidth: 1, strokeDasharray: '4 4' }} />
+                          {chartMetrics.filter(m => m.id === (simulateNewUser ? "revenue" : selectedChartMetric)).map(m => (
+                            <Area
+                              key={m.id}
+                              type="natural"
+                              dataKey={m.id}
+                              stroke={m.stroke}
+                              strokeWidth={3}
+                              fillOpacity={1}
+                              fill={`url(#color-${m.id})`}
+                              activeDot={{ r: 6, strokeWidth: 0, fill: m.stroke }}
+                            />
+                          ))}
+                        </AreaChart>
+                      </ResponsiveContainer>
                     </div>
-                  ) : (
-                    timelineData.map((item, i) => (
-                      <div key={i} className="timeline-item">
-                        <div className={`timeline-item__dot timeline-item__dot--${item.dotType}`} />
-                        <div className="timeline-item__text">{item.text}</div>
-                        <div className="timeline-item__time">{item.time}</div>
+
+                    {simulateNewUser && (
+                      <div className="empty-state" style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'transparent', border: 'none' }}>
+                        <div className="empty-state__icon-wrapper">
+                          <div className="empty-state__icon-glow" />
+                          <div className="empty-state__icon"><IconBarChart size={32} /></div>
+                        </div>
+                        <div className="empty-state__title">No data to display</div>
+                        <div className="empty-state__desc">Create your first invoice to unlock revenue trends and insights.</div>
+                        <button className="empty-state__btn">Create Invoice</button>
                       </div>
-                    ))
-                  )}
-                </div>
-                <div className="timeline-fade-overlay" />
-              </div>
-            </div>
-
-          </div>
-
-          {/* KPI Modal */}
-          {isKpiModalOpen && (
-            <div className="kpi-modal-overlay" onClick={() => setIsKpiModalOpen(false)}>
-              <div className="kpi-modal" onClick={e => e.stopPropagation()}>
-                <div className="kpi-modal__header">
-                  <div className="kpi-modal__title-group">
-                    <h3>Customize Dashboard</h3>
-                    <p>Select which metrics you want to see.</p>
+                    )}
                   </div>
-                  <button className="kpi-modal__close" onClick={() => setIsKpiModalOpen(false)}>
-                    <IconX size={20} />
-                  </button>
                 </div>
-                <div className="kpi-modal__list">
-                  {availableKpis.map(kpi => {
-                    const isSelected = visibleKpiIds.includes(kpi.id);
-                    const StatIcon = statIcons[kpi.iconType];
+
+                {/* Quick Actions */}
+                <div className="quick-actions">
+                  <div className="quick-actions__title">Quick Actions</div>
+                  <div className="quick-actions__subtitle">Common tasks</div>
+                  {quickActions.map((a, i) => {
+                    const ActionIcon = a.icon;
                     return (
-                      <div key={kpi.id} className="kpi-toggle-item" onClick={() => toggleKpi(kpi.id)}>
-                        <div className={`kpi-toggle-icon kpi-toggle-icon--${kpi.iconType}`}>
-                          <StatIcon size={18} />
+                      <div key={i} className="quick-action-item">
+                        <div
+                          className="quick-action-item__icon"
+                          style={{ background: a.bg, color: a.color }}
+                        >
+                          <ActionIcon size={18} />
                         </div>
-                        <div className="kpi-toggle-info">
-                          <div className="kpi-toggle-label">{kpi.label}</div>
-                          <div className="kpi-toggle-sub">{kpi.sub}</div>
-                        </div>
-                        <div className={`kpi-switch ${isSelected ? "kpi-switch--on" : "kpi-switch--off"}`}>
-                          <div className="kpi-switch-handle" />
-                        </div>
+                        <span className="quick-action-item__label">{a.label}</span>
+                        <IconArrowRight className="quick-action-item__arrow" size={16} />
                       </div>
                     );
                   })}
                 </div>
-                <div className="kpi-modal__footer">
-                  <button className="btn-primary-solid" onClick={() => setIsKpiModalOpen(false)}>Done</button>
+              </div>
+
+              {/* Invoices + Timeline */}
+              <div className="bottom-grid">
+
+                {/* Recent Report Table */}
+                <div className="invoices-card">
+                  <div className="invoices-card__header">
+                    <div>
+                      <div className="invoices-card__title">
+                        {selectedReportType === 'invoices' && 'Recent Invoices'}
+                        {selectedReportType === 'customers' && 'Recent Customers'}
+                        {selectedReportType === 'suppliers' && 'Recent Suppliers'}
+                        {selectedReportType === 'products' && 'Recent Products'}
+                      </div>
+                      <div className="invoices-card__subtitle">Last 6 records</div>
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <button className="btn-outline" onClick={() => setIsReportModalOpen(true)}>
+                        <IconSettings size={14} />
+                        Customize
+                      </button>
+                      <button className="invoices-card__view-all">View all</button>
+                    </div>
+                  </div>
+                  <table className="invoices-table">
+                    <thead>
+                      <tr>
+                        {selectedReportType === 'invoices' && (
+                          <><th>Invoice</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th><th></th></>
+                        )}
+                        {selectedReportType === 'customers' && (
+                          <><th>ID</th><th>Customer Name</th><th>Email</th><th>Total Billed</th><th>Status</th><th></th></>
+                        )}
+                        {selectedReportType === 'suppliers' && (
+                          <><th>ID</th><th>Supplier Name</th><th>Category</th><th>Balance</th><th>Status</th><th></th></>
+                        )}
+                        {selectedReportType === 'products' && (
+                          <><th>SKU</th><th>Product Name</th><th>Stock</th><th>Price</th><th>Status</th><th></th></>
+                        )}
+                      </tr>
+                    </thead>
+                    {simulateNewUser ? (
+                      <tbody>
+                        <tr>
+                          <td colSpan="6">
+                            <div className="empty-state empty-state--sm" style={{ padding: '40px 0' }}>
+                              <div className="empty-state__icon-wrapper">
+                                <div className="empty-state__icon"><IconFileText size={24} /></div>
+                              </div>
+                              <div className="empty-state__title">No data available</div>
+                              <div className="empty-state__desc" style={{ marginBottom: '20px' }}>You haven't generated any data for this report yet.</div>
+                              <button className="empty-state__btn">
+                                {selectedReportType === 'invoices' && 'Create Invoice'}
+                                {selectedReportType === 'customers' && 'Add Customer'}
+                                {selectedReportType === 'suppliers' && 'Add Supplier'}
+                                {selectedReportType === 'products' && 'Add Product'}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    ) : (
+                      <tbody>
+                        {selectedReportType === 'invoices' && recentInvoices.map((inv, i) => (
+                          <tr key={i}>
+                            <td className="invoices-table__id">{inv.id}</td>
+                            <td className="invoices-table__customer">{inv.customer}</td>
+                            <td className="invoices-table__amount">{inv.amount}</td>
+                            <td>
+                              <span className={`status-badge status-badge--${inv.status.toLowerCase().replace(/ /g, '-')}`}>
+                                <span className="status-badge__dot" />
+                                {inv.status}
+                              </span>
+                            </td>
+                            <td className="invoices-table__date">{inv.date}</td>
+                            <td>
+                              <button className="invoices-table__view-btn">View</button>
+                            </td>
+                          </tr>
+                        ))}
+                        {selectedReportType === 'customers' && recentCustomers.map((cus, i) => (
+                          <tr key={i}>
+                            <td className="invoices-table__id">{cus.id}</td>
+                            <td className="invoices-table__customer">{cus.name}</td>
+                            <td className="invoices-table__amount" style={{ fontWeight: 400 }}>{cus.email}</td>
+                            <td className="invoices-table__amount">{cus.billed}</td>
+                            <td>
+                              <span className={`status-badge status-badge--${cus.status.toLowerCase().replace(/ /g, '-')}`}>
+                                <span className="status-badge__dot" />
+                                {cus.status}
+                              </span>
+                            </td>
+                            <td>
+                              <button className="invoices-table__view-btn">View</button>
+                            </td>
+                          </tr>
+                        ))}
+                        {selectedReportType === 'suppliers' && recentSuppliers.map((sup, i) => (
+                          <tr key={i}>
+                            <td className="invoices-table__id">{sup.id}</td>
+                            <td className="invoices-table__customer">{sup.name}</td>
+                            <td className="invoices-table__amount" style={{ fontWeight: 400 }}>{sup.category}</td>
+                            <td className="invoices-table__amount">{sup.balance}</td>
+                            <td>
+                              <span className={`status-badge status-badge--${sup.status.toLowerCase().replace(/ /g, '-')}`}>
+                                <span className="status-badge__dot" />
+                                {sup.status}
+                              </span>
+                            </td>
+                            <td>
+                              <button className="invoices-table__view-btn">View</button>
+                            </td>
+                          </tr>
+                        ))}
+                        {selectedReportType === 'products' && recentProducts.map((prd, i) => (
+                          <tr key={i}>
+                            <td className="invoices-table__id">{prd.sku}</td>
+                            <td className="invoices-table__customer">{prd.name}</td>
+                            <td className="invoices-table__amount">{prd.stock} units</td>
+                            <td className="invoices-table__amount">{prd.price}</td>
+                            <td>
+                              <span className={`status-badge status-badge--${prd.status.toLowerCase().replace(/ /g, '-')}`}>
+                                <span className="status-badge__dot" />
+                                {prd.status}
+                              </span>
+                            </td>
+                            <td>
+                              <button className="invoices-table__view-btn">View</button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    )}
+                  </table>
+                </div>
+
+                {/* Activity Timeline */}
+                <div className="timeline-card" style={{ position: 'relative' }}>
+                  <div className="timeline-card__header">
+                    <div className="timeline-card__title">Activity</div>
+                    <div className={`timeline-card__live ${simulateNewUser ? 'offline' : ''}`}>
+                      <div className={`timeline-card__live-dot ${simulateNewUser ? 'offline' : ''}`} />
+                      {simulateNewUser ? 'Offline' : 'Live'}
+                    </div>
+                  </div>
+                  <div className="timeline-card__subtitle">Recent activity feed</div>
+                  <div className="timeline-list">
+                    {simulateNewUser ? (
+                      <div className="empty-state empty-state--sm" style={{ marginTop: '24px' }}>
+                        <div className="empty-state__icon-wrapper">
+                          <div className="empty-state__icon"><IconClock size={24} /></div>
+                        </div>
+                        <div className="empty-state__title">No activity</div>
+                        <div className="empty-state__desc">Your recent notifications will appear here.</div>
+                      </div>
+                    ) : (
+                      timelineData.map((item, i) => (
+                        <div key={i} className="timeline-item">
+                          <div className={`timeline-item__dot timeline-item__dot--${item.dotType}`} />
+                          <div className="timeline-item__text">{item.text}</div>
+                          <div className="timeline-item__time">{item.time}</div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  <div className="timeline-fade-overlay" />
                 </div>
               </div>
-            </div>
+            </>
           )}
+        </div>
 
-          {/* Chart Settings Modal */}
-          {isChartModalOpen && (
-            <div className="kpi-modal-overlay" onClick={() => setIsChartModalOpen(false)}>
-              <div className="kpi-modal" onClick={e => e.stopPropagation()}>
-                <div className="kpi-modal__header">
-                  <div className="kpi-modal__title-group">
-                    <h3>Customize Chart</h3>
-                    <p>Select metric and reporting year.</p>
-                  </div>
-                  <button className="kpi-modal__close" onClick={() => setIsChartModalOpen(false)}>
-                    <IconX size={20} />
-                  </button>
+        {/* KPI Modal */}
+        {isKpiModalOpen && (
+          <div className="kpi-modal-overlay" onClick={() => setIsKpiModalOpen(false)}>
+            <div className="kpi-modal" onClick={e => e.stopPropagation()}>
+              <div className="kpi-modal__header">
+                <div className="kpi-modal__title-group">
+                  <h3>Customize Dashboard</h3>
+                  <p>Select which metrics you want to see.</p>
                 </div>
-
-                <div className="chart-modal__section">
-                  <div className="chart-modal__label">Select Metric</div>
-                  <div className="chart-modal__grid">
-                    {chartMetrics.map(m => (
-                      <div
-                        key={m.id}
-                        className={`chart-modal__option ${selectedChartMetric === m.id ? 'active' : ''}`}
-                        onClick={() => handleChartMetricChange(m.id)}
-                      >
-                        {m.label}
+                <button className="kpi-modal__close" onClick={() => setIsKpiModalOpen(false)}>
+                  <IconX size={20} />
+                </button>
+              </div>
+              <div className="kpi-modal__list">
+                {availableKpis.map(kpi => {
+                  const isSelected = visibleKpiIds.includes(kpi.id);
+                  const StatIcon = statIcons[kpi.iconType];
+                  return (
+                    <div key={kpi.id} className="kpi-toggle-item" onClick={() => toggleKpi(kpi.id)}>
+                      <div className={`kpi-toggle-icon kpi-toggle-icon--${kpi.iconType}`}>
+                        <StatIcon size={18} />
                       </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="chart-modal__section">
-                  <div className="chart-modal__label">Select Year</div>
-                  <div className="chart-modal__grid">
-                    {["2026", "2025", "2024"].map(year => (
-                      <div
-                        key={year}
-                        className={`chart-modal__option ${selectedChartYear === year ? 'active' : ''}`}
-                        onClick={() => handleChartYearChange(year)}
-                      >
-                        {year}
+                      <div className="kpi-toggle-info">
+                        <div className="kpi-toggle-label">{kpi.label}</div>
+                        <div className="kpi-toggle-sub">{kpi.sub}</div>
                       </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="kpi-modal__footer">
-                  <button className="btn-primary-solid" onClick={() => setIsChartModalOpen(false)}>Done</button>
-                </div>
+                      <div className={`kpi-switch ${isSelected ? "kpi-switch--on" : "kpi-switch--off"}`}>
+                        <div className="kpi-switch-handle" />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="kpi-modal__footer">
+                <button className="btn-primary-solid" onClick={() => setIsKpiModalOpen(false)}>Done</button>
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Report Settings Modal */}
-          {isReportModalOpen && (
-            <div className="kpi-modal-overlay" onClick={() => setIsReportModalOpen(false)}>
-              <div className="kpi-modal" onClick={e => e.stopPropagation()}>
-                <div className="kpi-modal__header">
-                  <div className="kpi-modal__title-group">
-                    <h3>Customize Report Table</h3>
-                    <p>Select which data set to display in the table.</p>
-                  </div>
-                  <button className="kpi-modal__close" onClick={() => setIsReportModalOpen(false)}>
-                    <IconX size={20} />
-                  </button>
+        {/* Chart Settings Modal */}
+        {isChartModalOpen && (
+          <div className="kpi-modal-overlay" onClick={() => setIsChartModalOpen(false)}>
+            <div className="kpi-modal" onClick={e => e.stopPropagation()}>
+              <div className="kpi-modal__header">
+                <div className="kpi-modal__title-group">
+                  <h3>Customize Chart</h3>
+                  <p>Select metric and reporting year.</p>
                 </div>
+                <button className="kpi-modal__close" onClick={() => setIsChartModalOpen(false)}>
+                  <IconX size={20} />
+                </button>
+              </div>
 
-                <div className="chart-modal__section">
-                  <div className="chart-modal__label">Select Report Type</div>
-                  <div className="chart-modal__grid">
-                    {reportTypes.map(r => (
-                      <div
-                        key={r.id}
-                        className={`chart-modal__option ${selectedReportType === r.id ? 'active' : ''}`}
-                        onClick={() => handleReportTypeChange(r.id)}
-                      >
-                        {r.label}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="kpi-modal__footer">
-                  <button className="btn-primary-solid" onClick={() => setIsReportModalOpen(false)}>Done</button>
+              <div className="chart-modal__section">
+                <div className="chart-modal__label">Select Metric</div>
+                <div className="chart-modal__grid">
+                  {chartMetrics.map(m => (
+                    <div
+                      key={m.id}
+                      className={`chart-modal__option ${selectedChartMetric === m.id ? 'active' : ''}`}
+                      onClick={() => handleChartMetricChange(m.id)}
+                    >
+                      {m.label}
+                    </div>
+                  ))}
                 </div>
               </div>
+
+              <div className="chart-modal__section">
+                <div className="chart-modal__label">Select Year</div>
+                <div className="chart-modal__grid">
+                  {["2026", "2025", "2024"].map(year => (
+                    <div
+                      key={year}
+                      className={`chart-modal__option ${selectedChartYear === year ? 'active' : ''}`}
+                      onClick={() => handleChartYearChange(year)}
+                    >
+                      {year}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="kpi-modal__footer">
+                <button className="btn-primary-solid" onClick={() => setIsChartModalOpen(false)}>Done</button>
+              </div>
             </div>
-          )}
+          </div>
+        )}
+
+        {/* Report Settings Modal */}
+        {isReportModalOpen && (
+          <div className="kpi-modal-overlay" onClick={() => setIsReportModalOpen(false)}>
+            <div className="kpi-modal" onClick={e => e.stopPropagation()}>
+              <div className="kpi-modal__header">
+                <div className="kpi-modal__title-group">
+                  <h3>Customize Report Table</h3>
+                  <p>Select which data set to display in the table.</p>
+                </div>
+                <button className="kpi-modal__close" onClick={() => setIsReportModalOpen(false)}>
+                  <IconX size={20} />
+                </button>
+              </div>
+
+              <div className="chart-modal__section">
+                <div className="chart-modal__label">Select Report Type</div>
+                <div className="chart-modal__grid">
+                  {reportTypes.map(r => (
+                    <div
+                      key={r.id}
+                      className={`chart-modal__option ${selectedReportType === r.id ? 'active' : ''}`}
+                      onClick={() => handleReportTypeChange(r.id)}
+                    >
+                      {r.label}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="kpi-modal__footer">
+                <button className="btn-primary-solid" onClick={() => setIsReportModalOpen(false)}>Done</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Billy AI Assistant FAB */}
+        {billyMessage && (
+          <div className="billy-speech-bubble">
+            {billyMessage}
+          </div>
+        )}
+        <div
+          className="billy-ai-fab"
+          onMouseEnter={() => setBillyMessage("Hi, I'm Billy! Need any assistance?")}
+          onMouseLeave={() => setBillyMessage("")}
+        >
+          <IconBilly size={56} />
+        </div>
 
       </main>
     </div>
