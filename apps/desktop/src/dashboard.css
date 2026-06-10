@@ -8,7 +8,7 @@
   --clr-bg: #F0F2F7;
   --clr-surface: #FFFFFF;
   --clr-surface-hover: #F8FAFC;
-  --clr-sidebar: #0B1120;
+  --clr-sidebar: #1e1b4b;
   --clr-sidebar-hover: rgba(255, 255, 255, 0.04);
   --clr-sidebar-active: rgba(99, 102, 241, 0.12);
   --clr-text: #0F172A;
@@ -218,7 +218,14 @@ body {
 .dashboard-layout {
   display: flex;
   height: 100vh;
-  background-color: var(--clr-bg);
+  background-color: #eef2f6;
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(165, 180, 252, 0.6) 0%, transparent 60%),
+    radial-gradient(circle at 100% 0%, rgba(253, 164, 175, 0.6) 0%, transparent 60%),
+    radial-gradient(circle at 100% 100%, rgba(196, 181, 253, 0.6) 0%, transparent 60%),
+    radial-gradient(circle at 0% 100%, rgba(110, 231, 183, 0.6) 0%, transparent 60%);
+  background-size: 200% 200%;
+  animation: gradientShift 10s ease-in-out infinite;
 }
 
 /* ── Sidebar ── */
@@ -401,12 +408,15 @@ body {
 .topbar {
   background-color: var(--clr-surface);
   border-bottom: 1px solid var(--clr-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
   padding: 0 32px;
   height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
+  position: relative;
+  z-index: 100;
   animation: fadeInUp 0.6s ease-out forwards;
 }
 
@@ -569,6 +579,131 @@ body {
   animation: pulseDot 2s infinite;
 }
 
+/* Notifications Dropdown */
+.notifications-dropdown {
+  position: absolute;
+  top: 100%;
+  right: -8px;
+  margin-top: 12px;
+  width: 320px;
+  background-color: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: speechPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  transform-origin: top right;
+}
+
+.notifications-dropdown::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 20px;
+  width: 12px;
+  height: 12px;
+  background-color: var(--clr-surface);
+  border-top: 1px solid var(--clr-border);
+  border-left: 1px solid var(--clr-border);
+  transform: rotate(45deg);
+  z-index: 0;
+}
+
+.notifications-dropdown__header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--clr-border-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--clr-surface-hover);
+  position: relative;
+  z-index: 1;
+}
+
+.notifications-dropdown__body {
+  max-height: 300px;
+  overflow-y: auto;
+  position: relative;
+  z-index: 1;
+  background-color: var(--clr-surface);
+}
+
+.notification-item {
+  padding: 16px;
+  border-bottom: 1px solid var(--clr-border-light);
+  display: flex;
+  gap: 12px;
+  text-align: left;
+  transition: background-color 0.2s;
+}
+
+.notification-item:hover {
+  background-color: var(--clr-surface-hover);
+}
+
+.notification-item__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notification-item--warning .notification-item__icon {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: var(--clr-warning);
+}
+
+.notification-item--info .notification-item__icon {
+  background-color: rgba(99, 102, 241, 0.1);
+  color: var(--clr-primary);
+}
+
+.notification-item__content {
+  flex: 1;
+}
+
+.notification-item__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--clr-text);
+  margin-bottom: 4px;
+}
+
+.notification-item__message {
+  font-size: 12px;
+  color: var(--clr-text-secondary);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+.notification-item__time {
+  font-size: 11px;
+  color: var(--clr-text-muted);
+}
+
+.notifications-dropdown__footer {
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--clr-primary);
+  background-color: var(--clr-surface-hover);
+  border-top: 1px solid var(--clr-border-light);
+  transition: background-color 0.2s;
+  position: relative;
+  z-index: 1;
+}
+
+.notifications-dropdown__footer:hover {
+  background-color: var(--clr-border-light);
+}
+
 .content {
   flex: 1;
   overflow-y: auto;
@@ -685,7 +820,7 @@ body {
   gap: 6px;
   padding: 6px 12px;
   background: transparent;
-  border: 1px solid var(--clr-border);
+  border: none;
   border-radius: var(--radius-sm);
   color: var(--clr-text-secondary);
   font-size: 12px;
@@ -697,7 +832,6 @@ body {
 .btn-outline:hover {
   background: var(--clr-surface-hover);
   color: var(--clr-text);
-  border-color: var(--clr-text-muted);
 }
 
 .btn-primary-solid {
@@ -728,6 +862,7 @@ body {
   border-radius: var(--radius-lg);
   padding: 22px 24px;
   border: 1px solid var(--clr-border);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
   position: relative;
   overflow: hidden;
   transition: all 0.25s ease;
@@ -1086,6 +1221,7 @@ body {
   background-color: var(--clr-surface);
   border-radius: var(--radius-lg);
   border: 1px solid var(--clr-border);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
   opacity: 0;
   animation: fadeInUp 0.6s ease-out forwards;
 }
@@ -1343,9 +1479,11 @@ body {
 .timeline-list::-webkit-scrollbar {
   width: 4px;
 }
+
 .timeline-list::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .timeline-list::-webkit-scrollbar-thumb {
   background-color: var(--clr-border-dark);
   border-radius: 4px;
@@ -1380,7 +1518,7 @@ body {
 .view-toggle-btn.active {
   background: var(--clr-surface);
   color: var(--clr-primary);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 /* ── Products Grid ── */
@@ -1505,6 +1643,11 @@ body {
   background: var(--clr-surface-hover);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 .image-upload-zone:hover {
@@ -1640,7 +1783,7 @@ body {
 
 .billy-ai-fab svg {
   animation: float 3s ease-in-out infinite;
-  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.15));
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.15));
   transition: filter 0.3s;
 }
 
@@ -1649,13 +1792,21 @@ body {
 }
 
 .billy-ai-fab:hover svg {
-  filter: drop-shadow(0 12px 24px rgba(0,0,0,0.25));
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.25));
 }
 
 @keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-3px); }
-  100% { transform: translateY(0px); }
+  0% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
 }
 
 .billy-eyes {
@@ -1663,8 +1814,19 @@ body {
 }
 
 @keyframes billy-blink {
-  0%, 46%, 48%, 52%, 100% { transform: scaleY(1); }
-  47%, 50% { transform: scaleY(0.1); }
+
+  0%,
+  46%,
+  48%,
+  52%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  47%,
+  50% {
+    transform: scaleY(0.1);
+  }
 }
 
 .billy-speech-bubble {
@@ -1698,8 +1860,15 @@ body {
 }
 
 @keyframes speechPop {
-  0% { opacity: 0; transform: scale(0.6) translateY(20px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% {
+    opacity: 0;
+    transform: scale(0.6) translateY(20px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .timeline-fade-overlay {
@@ -2520,7 +2689,7 @@ body {
   outline: none;
   background: var(--clr-surface-hover);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.01);
 }
 
 .inventory-search__input::placeholder {
@@ -2535,7 +2704,7 @@ body {
 .inventory-search__input:focus {
   border-color: var(--clr-primary);
   background: var(--clr-surface);
-  box-shadow: 0 0 0 4px var(--clr-primary-bg), inset 0 2px 4px rgba(0,0,0,0.01);
+  box-shadow: 0 0 0 4px var(--clr-primary-bg), inset 0 2px 4px rgba(0, 0, 0, 0.01);
 }
 
 .inventory-filter {
@@ -2563,7 +2732,7 @@ body {
   cursor: pointer;
   appearance: none;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.01);
 }
 
 .inventory-filter__select:hover {
@@ -2632,14 +2801,13 @@ body {
   border-radius: var(--radius-md);
   font-size: 13px;
   font-weight: 600;
-  border: 1px solid var(--clr-border-dark);
+  border: none;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .btn-outline:hover {
   background-color: var(--clr-surface-hover);
-  border-color: var(--clr-text-muted);
 }
 
 .empty-state__btn {
@@ -2657,6 +2825,85 @@ body {
   cursor: pointer;
   transition: all 0.2s;
   margin-top: 16px;
+}
+
+/* ── Inventory Screen Animations & Effects ── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.invoices-table tbody tr {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: fadeInUp 0.4s ease-out forwards;
+  opacity: 0;
+  transform-origin: center;
+}
+
+.invoices-table tbody tr:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.invoices-table tbody tr:nth-child(2) {
+  animation-delay: 0.10s;
+}
+
+.invoices-table tbody tr:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+.invoices-table tbody tr:nth-child(4) {
+  animation-delay: 0.20s;
+}
+
+.invoices-table tbody tr:nth-child(5) {
+  animation-delay: 0.25s;
+}
+
+.invoices-table tbody tr:nth-child(n+6) {
+  animation-delay: 0.30s;
+}
+
+.invoices-table tbody tr:hover {
+  background-color: var(--clr-surface-hover) !important;
+  transform: scale(1.005) translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+  z-index: 10;
+  position: relative;
+  border-radius: var(--radius-md);
+}
+
+.inventory-product-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.inventory-product-cell__img {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background-color: var(--clr-border-light);
+  border: 1px solid var(--clr-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease;
+}
+
+.invoices-table tbody tr:hover .inventory-product-cell__img {
+  transform: scale(1.1) rotate(2deg);
+}
+
+.inventory-product-cell__name {
+  font-weight: 600;
+  color: var(--clr-text);
 }
 
 .empty-state__btn:hover {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import Inventory from './Inventory';
+import Billing from './Billing';
 import "./dashboard.css";
 
 /* ═══════════════════════════════════════
@@ -363,6 +364,15 @@ export default function Dashboard() {
   // Billy AI Message State
   const [billyMessage, setBillyMessage] = useState("");
 
+  // Notifications State
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+
+  const mockNotifications = [
+    { id: 1, type: 'warning', title: 'Low Stock Alert', message: 'USB-C Hub is currently out of stock.', time: '10 mins ago' },
+    { id: 2, type: 'warning', title: 'Low Stock Alert', message: 'Webcam 1080p stock dropped below threshold.', time: '1 hour ago' },
+    { id: 3, type: 'info', title: 'System Update', message: 'Barcode printing is now available.', time: '2 hours ago' }
+  ];
+
   useEffect(() => {
     const saved = localStorage.getItem("easybill_dashboard_kpis");
     if (saved) {
@@ -416,7 +426,7 @@ export default function Dashboard() {
   const currentChartData = chartDataByYear[selectedChartYear] || chartDataByYear["2026"];
 
   return (
-    <div className="dashboard-layout">
+    <div className="dashboard-layout" onClick={() => setIsNotificationsOpen(false)}>
 
       {/* ── Sidebar ── */}
       <aside className="sidebar">
@@ -468,7 +478,7 @@ export default function Dashboard() {
         {/* Topbar */}
         <header className="topbar">
           <div className="topbar__left">
-            <div className="topbar__title">Dashboard</div>
+            <div className="topbar__title">{active}</div>
             <div className="topbar__date" style={{ fontVariantNumeric: "tabular-nums" }}>{getFormattedDate(currentTime)}</div>
           </div>
           <div className="topbar__right">
@@ -489,9 +499,35 @@ export default function Dashboard() {
               <IconPlus size={16} />
               New Invoice
             </button>
-            <div className="topbar__notification">
+            <div className="topbar__notification" style={{ position: 'relative' }} onClick={(e) => { e.stopPropagation(); setIsNotificationsOpen(!isNotificationsOpen); }}>
               <IconBell className="topbar__notification-icon" size={18} />
               <div className="topbar__notification-dot" />
+
+              {isNotificationsOpen && (
+                <div className="notifications-dropdown" onClick={e => e.stopPropagation()}>
+                  <div className="notifications-dropdown__header">
+                    <h4 style={{ margin: 0, fontSize: '14px', color: 'var(--clr-text)' }}>Notifications</h4>
+                    <span style={{ fontSize: '11px', color: 'var(--clr-primary)', cursor: 'pointer', fontWeight: 500 }} onClick={() => setIsNotificationsOpen(false)}>Mark all read</span>
+                  </div>
+                  <div className="notifications-dropdown__body">
+                     {mockNotifications.map(n => (
+                        <div key={n.id} className={`notification-item notification-item--${n.type}`}>
+                           <div className="notification-item__icon">
+                             {n.type === 'warning' ? <IconAlertCircle size={14} /> : <IconBell size={14} />}
+                           </div>
+                           <div className="notification-item__content">
+                             <div className="notification-item__title">{n.title}</div>
+                             <div className="notification-item__message">{n.message}</div>
+                             <div className="notification-item__time">{n.time}</div>
+                           </div>
+                        </div>
+                     ))}
+                  </div>
+                  <div className="notifications-dropdown__footer" onClick={() => setIsNotificationsOpen(false)}>
+                    View all notifications
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </header>
@@ -500,6 +536,8 @@ export default function Dashboard() {
         <div className="content">
           {active === "Products" ? (
             <Inventory simulateNewUser={simulateNewUser} />
+          ) : active === "New Invoice" ? (
+            <Billing />
           ) : (
             <>
               {/* Welcome Banner */}
