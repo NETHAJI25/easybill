@@ -1,25 +1,32 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import Dashboard from './pages/Dashboard/Dashboard'
-import Auth from './pages/Auth/Auth'
-import LoadingScreen from './pages/Auth/LoadingScreen'
+import useInventoryStore from './stores/useInventoryStore'
+import useCustomerStore from './stores/useCustomerStore'
+import useInvoiceStore from './stores/useInvoiceStore'
+import useSettingsStore from './stores/useSettingsStore'
 
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const initInventory = useInventoryStore(s => s.init)
+  const cleanupInventory = useInventoryStore(s => s.cleanup)
+  const initCustomers = useCustomerStore(s => s.init)
+  const cleanupCustomers = useCustomerStore(s => s.cleanup)
+  const initInvoices = useInvoiceStore(s => s.init)
+  const cleanupInvoices = useInvoiceStore(s => s.cleanup)
+  const initSettings = useSettingsStore(s => s.init)
+  const cleanupSettings = useSettingsStore(s => s.cleanup)
 
   useEffect(() => {
-    // Simulate initial loading sequence for 3.5 seconds
-    const timer = setTimeout(() => setIsLoading(false), 3500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (isLoading) {
-    return <LoadingScreen />
-  }
-
-  if (!isAuthenticated) {
-    return <Auth onLogin={() => setIsAuthenticated(true)} />
-  }
+    initInventory()
+    initCustomers()
+    initInvoices()
+    initSettings()
+    return () => {
+      cleanupInventory()
+      cleanupCustomers()
+      cleanupInvoices()
+      cleanupSettings()
+    }
+  }, [])
 
   return <Dashboard />
 }

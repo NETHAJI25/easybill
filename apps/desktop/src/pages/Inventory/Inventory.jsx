@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './inventory.css';
+import useInventoryStore from '../../stores/useInventoryStore';
 
 import {
   IconSearch, IconPlus, IconFilter, IconBox, IconAlertTriangle,
@@ -8,16 +9,14 @@ import {
   IconSquare, IconEdit, IconBarcode
 } from '../../components/ui/Icons';
 
-// Mock Inventory Data
-const generateHistory = (stock) => {
-  return [
-    { date: "2026-06-01", action: "Initial Stock", qty: stock + 10 },
-    { date: "2026-06-05", action: "Sale", qty: -10 }
-  ];
-};
+const generateHistory = (stock) => [
+  ...(stock > 0 ? [{ date: '2026-05-01', action: 'Stock added', qty: stock }] : []),
+  { date: '2026-05-15', action: stock > 10 ? 'Bulk order received' : 'Final stock sold', qty: stock > 0 ? -Math.floor(stock / 2) : 0 },
+  { date: '2026-06-01', action: stock > 0 ? 'Inventory count adjustment' : 'Restock pending', qty: 0 },
+];
 
 const initialInventory = [
-  { id: "PRD-201", name: "Wireless Mouse", category: "Electronics", stock: 14, price: 1200, costPrice: 800, supplierName: "Tech Solutions", supplierPhone: "+91 98765 43210", supplierEmail: "contact@techsolutions.com", lowStockThreshold: 15, barcode: "8901234567890", location: "Aisle 4, Shelf B", status: "Low Stock", image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&q=80", description: "Ergonomic wireless mouse with 2.4GHz USB receiver. Features 3 adjustable DPI levels and up to 18 months of battery life.", history: generateHistory(14), tax: 18, hsnCode: "8471" },
+  { id: "PRD-201", name: "Wireless Mouse", category: "Electronics", stock: 14, price: 1200, costPrice: 800, supplierName: "Tech Solutions", supplierPhone: "+91 98765 43210", supplierEmail: "contact@techsolutions.com", lowStockThreshold: 15, barcode: "8901234567890", location: "Aisle 4, Shelf B", status: "Low Stock", image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&q=80", description: "Ergonomic wireless mouse with 2.4GHz USB receiver. Features 3 adjustable DPI levels and up to 18 months of battery life.", history: [], tax: 18, hsnCode: "8471" },
   { id: "PRD-202", name: "Mechanical Keyboard", category: "Electronics", stock: 45, price: 4500, costPrice: 2800, supplierName: "Tech Solutions", supplierPhone: "+91 98765 43210", supplierEmail: "contact@techsolutions.com", lowStockThreshold: 10, barcode: "8901234567891", location: "Aisle 4, Shelf C", status: "In Stock", image: "https://images.unsplash.com/photo-1595225476474-87563907a212?w=400&q=80", description: "RGB backlit mechanical gaming keyboard with tactile blue switches. Aluminum frame construction for maximum durability.", history: generateHistory(45), tax: 18, hsnCode: "8471" },
   { id: "PRD-203", name: "27-inch Monitor", category: "Displays", stock: 8, price: 18000, costPrice: 12500, supplierName: "Global Traders", supplierPhone: "+91 98765 43211", supplierEmail: "contact@globaltraders.com", lowStockThreshold: 10, barcode: "8901234567892", location: "Aisle 1, Shelf A", status: "Low Stock", image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=400&q=80", history: generateHistory(8), tax: 28, hsnCode: "8528" },
   { id: "PRD-204", name: "USB-C Hub", category: "Accessories", stock: 0, price: 2100, costPrice: 900, supplierName: "Office Depot", supplierPhone: "+91 98765 43212", supplierEmail: "contact@officedepot.com", lowStockThreshold: 20, barcode: "8901234567893", location: "Aisle 5, Shelf A", status: "Out of Stock", image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=400&q=80", history: generateHistory(0), tax: 18, hsnCode: "8544" },
@@ -37,6 +36,10 @@ const initialInventory = [
 ];
 
 export default function Inventory({ simulateNewUser, onCreatePurchaseBill }) {
+  const storeItems = useInventoryStore(s => s.items);
+  const addProduct = useInventoryStore(s => s.addProduct);
+  const updateProduct = useInventoryStore(s => s.updateProduct);
+  const deleteProduct = useInventoryStore(s => s.deleteProduct);
   const [searchQuery, setSearchQuery] = useState("");
   const [isScanning, setIsScanning] = useState(false);
   const scanBuffer = useRef("");
@@ -187,7 +190,7 @@ export default function Inventory({ simulateNewUser, onCreatePurchaseBill }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const inventoryData = simulateNewUser ? [] : initialInventory;
+  const inventoryData = storeItems.length > 0 ? storeItems : (simulateNewUser ? [] : initialInventory);
 
   const filteredData = [...inventoryData].filter(item => {
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || item.id.toLowerCase().includes(searchQuery.toLowerCase()) || (item.barcode && item.barcode.includes(searchQuery));
@@ -593,7 +596,10 @@ export default function Inventory({ simulateNewUser, onCreatePurchaseBill }) {
                 <IconEdit size={14} style={{ marginRight: '4px' }} /> Bulk Edit
               </button>
             )}
-            <button className="btn-outline" style={{ padding: '6px 14px', fontSize: '12px', borderRadius: 'var(--radius-full)', background: 'white', color: 'var(--clr-danger)', borderColor: 'rgba(239, 68, 68, 0.3)', fontWeight: 600 }} onClick={() => setSelectedProductIds([])}>
+            <button className="btn-outline" style={{ padding: '6px 14px', fontSize: '12px', borderRadius: 'var(--radius-full)', background: 'white', color: 'var(--clr-danger)', borderColor: 'rgba(239, 68, 68, 0.3)', fontWeight: 600 }} onClick={async () => {
+              for (const id of selectedProductIds) await deleteProduct(id);
+              setSelectedProductIds([]);
+            }}>
               <IconTrash size={14} style={{ marginRight: '4px' }} /> Delete
             </button>
           </div>
@@ -770,12 +776,12 @@ export default function Inventory({ simulateNewUser, onCreatePurchaseBill }) {
 
                     <div style={{ marginTop: '20px' }}>
                       <label className="modal-field-label">Product Name</label>
-                      <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. Ergonomic Chair" defaultValue={editingProduct?.name || ""} />
+                      <input id="inv-name" type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. Ergonomic Chair" defaultValue={editingProduct?.name || ""} />
                     </div>
 
                     <div style={{ marginTop: '16px' }}>
                       <label className="modal-field-label">Description / Notes</label>
-                      <textarea className="inventory-search__input" style={{ padding: '12px', minHeight: '100px', resize: 'vertical' }} placeholder="Add product description..." />
+                      <textarea id="inv-desc" className="inventory-search__input" style={{ padding: '12px', minHeight: '100px', resize: 'vertical' }} placeholder="Add product description..." />
                     </div>
                   </div>
 
@@ -864,7 +870,7 @@ export default function Inventory({ simulateNewUser, onCreatePurchaseBill }) {
                     <div style={{ display: 'flex', gap: '24px', marginTop: '24px' }}>
                       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}>
                         <label className="modal-field-label">HSN/SAC Code</label>
-                        <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. 8471" defaultValue={editingProduct?.hsnCode || ""} />
+                        <input id="inv-hsn" type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. 8471" defaultValue={editingProduct?.hsnCode || ""} />
                       </div>
                       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', position: 'relative', zIndex: 98 }}>
                         <label className="modal-field-label">Tax / GST</label>
@@ -992,16 +998,16 @@ export default function Inventory({ simulateNewUser, onCreatePurchaseBill }) {
                     <div style={{ display: 'flex', gap: '24px', marginTop: '24px' }}>
                       <div style={{ flex: 1 }}>
                         <label className="modal-field-label">Selling Price (₹)</label>
-                        <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="0" defaultValue={editingProduct?.price || ""} />
+                        <input id="inv-price" type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="0" defaultValue={editingProduct?.price || ""} />
                       </div>
                       <div style={{ flex: 1 }}>
                         <label className="modal-field-label">Cost Price (₹)</label>
-                        <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="0" defaultValue={editingProduct?.costPrice || ""} />
+                        <input id="inv-cost" type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="0" defaultValue={editingProduct?.costPrice || ""} />
                       </div>
                       <div style={{ flex: 1 }}>
                         <label className="modal-field-label">Discount</label>
                         <div style={{ display: 'flex', border: '1px solid var(--clr-border)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
-                          <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px', flex: 1, border: 'none', borderRadius: 0 }} placeholder="0" defaultValue={editingProduct?.discount || ""} />
+                          <input id="inv-discount" type="number" className="inventory-search__input" style={{ paddingLeft: '12px', flex: 1, border: 'none', borderRadius: 0 }} placeholder="0" defaultValue={editingProduct?.discount || ""} />
                           <div style={{ display: 'flex' }}>
                             <button className={`btn-outline ${discountType === '%' ? 'active' : ''}`} style={{ padding: '0 8px', border: 'none', borderLeft: '1px solid var(--clr-border)', borderRadius: 0, backgroundColor: discountType === '%' ? 'var(--clr-primary-bg)' : 'transparent', color: discountType === '%' ? 'var(--clr-primary)' : 'var(--clr-text)' }} onClick={() => setDiscountType('%')}>%</button>
                             <button className={`btn-outline ${discountType === '₹' ? 'active' : ''}`} style={{ padding: '0 8px', border: 'none', borderLeft: '1px solid var(--clr-border)', borderRadius: 0, backgroundColor: discountType === '₹' ? 'var(--clr-primary-bg)' : 'transparent', color: discountType === '₹' ? 'var(--clr-primary)' : 'var(--clr-text)' }} onClick={() => setDiscountType('₹')}>₹</button>
@@ -1013,11 +1019,11 @@ export default function Inventory({ simulateNewUser, onCreatePurchaseBill }) {
                     <div style={{ display: 'flex', gap: '24px', marginTop: '24px' }}>
                       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
                         <label className="modal-field-label">Initial Stock</label>
-                        <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="0" defaultValue={editingProduct?.stock || ""} />
+                        <input id="inv-stock" type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="0" defaultValue={editingProduct?.stock || ""} />
                       </div>
                       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
                         <label className="modal-field-label">Low Stock Alert</label>
-                        <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="10" defaultValue={editingProduct?.lowStockThreshold || ""} />
+                        <input id="inv-lowstock" type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="10" defaultValue={editingProduct?.lowStockThreshold || ""} />
                       </div>
                     </div>
 
@@ -1030,22 +1036,22 @@ export default function Inventory({ simulateNewUser, onCreatePurchaseBill }) {
                     <h4 style={{ fontSize: '14px', marginBottom: '16px', color: 'var(--clr-text)' }}>Supplier Information</h4>
                     <div style={{ marginBottom: '16px' }}>
                       <label className="modal-field-label">Supplier Name</label>
-                      <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. ABC Supplies Ltd." defaultValue={editingProduct?.supplierName || ""} />
+                      <input id="inv-supplier" type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. ABC Supplies Ltd." defaultValue={editingProduct?.supplierName || ""} />
                     </div>
                     <div style={{ display: 'flex', gap: '16px' }}>
                       <div style={{ flex: 1 }}>
                         <label className="modal-field-label">Supplier Phone</label>
-                        <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. +91 98765 43210" defaultValue={editingProduct?.supplierPhone || ""} />
+                        <input id="inv-supplier-phone" type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. +91 98765 43210" defaultValue={editingProduct?.supplierPhone || ""} />
                       </div>
                       <div style={{ flex: 1 }}>
                         <label className="modal-field-label">Supplier Email</label>
-                        <input type="email" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. contact@supplier.com" defaultValue={editingProduct?.supplierEmail || ""} />
+                        <input id="inv-supplier-email" type="email" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. contact@supplier.com" defaultValue={editingProduct?.supplierEmail || ""} />
                       </div>
                     </div>
 
                     <div style={{ marginTop: '16px' }}>
                       <label className="modal-field-label">Warehouse Location</label>
-                      <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. Aisle 4, Shelf B" defaultValue={editingProduct?.location || ""} />
+                      <input id="inv-location" type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. Aisle 4, Shelf B" defaultValue={editingProduct?.location || ""} />
                     </div>
 
                     <div style={{ marginTop: '32px', borderTop: '1px solid var(--clr-border-light)', paddingTop: '24px' }}>
@@ -1137,7 +1143,39 @@ export default function Inventory({ simulateNewUser, onCreatePurchaseBill }) {
 
             <div className="kpi-modal__footer" style={{ borderTop: '1px solid var(--clr-border)', padding: '16px 24px', display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
               <button className="btn-outline" onClick={() => setIsAddProductModalOpen(false)}>Cancel</button>
-              <button className="btn-primary-solid" onClick={() => setIsAddProductModalOpen(false)}>
+              <button className="btn-primary-solid" onClick={async () => {
+                const g = (id) => document.getElementById(id)?.value || '';
+                const gn = (id) => parseFloat(document.getElementById(id)?.value) || 0;
+                const stock = gn('inv-stock');
+                const status = stock === 0 ? 'Out of Stock' : stock <= gn('inv-lowstock') ? 'Low Stock' : 'In Stock';
+                const productData = {
+                  name: g('inv-name'),
+                  price: gn('inv-price'),
+                  costPrice: gn('inv-cost'),
+                  stock,
+                  lowStockThreshold: gn('inv-lowstock') || 10,
+                  category: selectedAddCategory,
+                  barcode: barcodeValue,
+                  hsnCode: g('inv-hsn'),
+                  tax: parseInt(selectedTax.replace(/\D/g, '')) || 0,
+                  unit: selectedUnit,
+                  discount: gn('inv-discount'),
+                  status,
+                  description: g('inv-desc'),
+                  supplierName: g('inv-supplier'),
+                  supplierPhone: g('inv-supplier-phone'),
+                  supplierEmail: g('inv-supplier-email'),
+                  location: g('inv-location'),
+                  image: editingProduct?.image || '',
+                  history: editingProduct?.history || []
+                };
+                if (editingProduct) {
+                  await updateProduct(editingProduct.id, { ...editingProduct, ...productData });
+                } else {
+                  await addProduct(productData);
+                }
+                setIsAddProductModalOpen(false);
+              }}>
                 {editingProduct ? "Save Changes" : "Save Product"}
               </button>
             </div>

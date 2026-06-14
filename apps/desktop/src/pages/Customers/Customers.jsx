@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './customers-page.css';
+import useCustomerStore from '../../stores/useCustomerStore';
 import { IconSearch, IconPlus, IconUser, IconBriefcase, IconEdit, IconTrash, IconEye, IconUsers, IconCheckCircle, IconDollarSign, IconClock, IconAlertCircle } from '../../components/ui/Icons';
 
 const mockCustomers = [
@@ -21,16 +22,72 @@ const mockSuppliers = [
 ];
 
 export default function Customers() {
-  const [viewMode, setViewMode] = useState('customers'); // 'customers' or 'suppliers'
-  const [searchQuery, setSearchQuery] = useState('');
+  const storeCustomers = useCustomerStore(s => s.customers);
+  const storeSuppliers = useCustomerStore(s => s.suppliers);
+  const addCustomer = useCustomerStore(s => s.addCustomer);
+  const updateCustomer = useCustomerStore(s => s.updateCustomer);
+  const deleteCustomer = useCustomerStore(s => s.deleteCustomer);
+  const addSupplier = useCustomerStore(s => s.addSupplier);
+  const updateSupplier = useCustomerStore(s => s.updateSupplier);
+  const deleteSupplier = useCustomerStore(s => s.deleteSupplier);
 
-  // Filter logic
-  const filteredData = (viewMode === 'customers' ? mockCustomers : mockSuppliers).filter(item => 
+  const [viewMode, setViewMode] = useState('customers');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', category: '', contact: '', billed: '', balance: '', status: 'Active' });
+
+  const dataSource = viewMode === 'customers'
+    ? (storeCustomers.length > 0 ? storeCustomers : mockCustomers)
+    : (storeSuppliers.length > 0 ? storeSuppliers : mockSuppliers);
+
+  const filteredData = dataSource.filter(item => 
     item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
     item.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
     (item.email && item.email.toLowerCase().includes(searchQuery.toLowerCase())) ||
     (item.category && item.category.toLowerCase().includes(searchQuery.toLowerCase()))
   );
+
+  const openAddModal = () => {
+    setEditingItem(null);
+    setFormData(viewMode === 'customers'
+      ? { name: '', email: '', phone: '', status: 'Active' }
+      : { name: '', category: '', contact: '', balance: '', status: 'Paid' }
+    );
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (item) => {
+    setEditingItem(item);
+    setFormData({ ...item });
+    setIsModalOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (viewMode === 'customers') {
+      if (editingItem) {
+        await updateCustomer(editingItem.id, formData);
+      } else {
+        await addCustomer(formData);
+      }
+    } else {
+      if (editingItem) {
+        await updateSupplier(editingItem.id, formData);
+      } else {
+        await addSupplier(formData);
+      }
+    }
+    setIsModalOpen(false);
+    setEditingItem(null);
+  };
+
+  const handleDelete = async (item) => {
+    if (viewMode === 'customers') {
+      await deleteCustomer(item.id);
+    } else {
+      await deleteSupplier(item.id);
+    }
+  };
 
   return (
     <div className="customers-page-container fadeInUp">
@@ -46,13 +103,15 @@ export default function Customers() {
       <div className="invoice-stats-grid">
         {(() => {
           const parseCurrency = (str) => parseInt(str.replace(/[^0-9]/g, ''), 10) || 0;
-          const totalCustomers = mockCustomers.length;
-          const activeCustomers = mockCustomers.filter(c => c.status === 'Active').length;
-          const totalBilled = mockCustomers.reduce((acc, c) => acc + parseCurrency(c.billed), 0);
+          const customersData = storeCustomers.length > 0 ? storeCustomers : mockCustomers;
+          const suppliersData = storeSuppliers.length > 0 ? storeSuppliers : mockSuppliers;
+          const totalCustomers = customersData.length;
+          const activeCustomers = customersData.filter(c => c.status === 'Active').length;
+          const totalBilled = customersData.reduce((acc, c) => acc + parseCurrency(c.billed || `₹${c.totalBilled || 0}`), 0);
         
-          const totalSuppliers = mockSuppliers.length;
-          const unpaidSuppliers = mockSuppliers.filter(s => s.status === 'Unpaid' || s.status === 'Overdue').length;
-          const totalBalance = mockSuppliers.reduce((acc, s) => acc + parseCurrency(s.balance), 0);
+          const totalSuppliers = suppliersData.length;
+          const unpaidSuppliers = suppliersData.filter(s => s.status === 'Unpaid' || s.status === 'Overdue').length;
+          const totalBalance = suppliersData.reduce((acc, s) => acc + parseCurrency(s.balance || `₹${s.totalBalance || 0}`), 0);
         
           const kpis = viewMode === 'customers' ? [
             { label: "Total Customers", value: totalCustomers.toString(), icon: IconUsers, type: "customers", badge: "+3", badgeType: "up", sub: "new this week" },
@@ -143,7 +202,7 @@ export default function Customers() {
               />
             </div>
             
-            <button className="btn-primary-solid" style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '36px' }}>
+            <button className="btn-primary-solid" style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '36px' }} onClick={openAddModal}>
               <IconPlus size={16} /> 
               {viewMode === 'customers' ? 'Add Customer' : 'Add Supplier'}
             </button>
@@ -212,13 +271,13 @@ export default function Customers() {
                   )}
                   <td>
                     <div className="table-actions" style={{ justifyContent: 'flex-end' }}>
-                      <button className="btn-icon" title="View Profile">
+                      <button className="btn-icon" title="View Profile" onClick={() => openEditModal(item)}>
                         <IconEye size={18} />
                       </button>
-                      <button className="btn-icon" title="Edit">
+                      <button className="btn-icon" title="Edit" onClick={() => openEditModal(item)}>
                         <IconEdit size={18} />
                       </button>
-                      <button className="btn-icon" title="Delete" style={{ color: 'var(--clr-danger)' }}>
+                      <button className="btn-icon" title="Delete" style={{ color: 'var(--clr-danger)' }} onClick={() => handleDelete(item)}>
                         <IconTrash size={18} />
                       </button>
                     </div>
@@ -237,6 +296,76 @@ export default function Customers() {
         </table>
       </div>
       </div>
+
+      {/* Add / Edit Modal */}
+      {isModalOpen && (
+        <div className="kpi-modal-overlay" onClick={() => setIsModalOpen(false)}>
+          <div className="kpi-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '500px' }}>
+            <div className="kpi-modal__header">
+              <div className="kpi-modal__title-group">
+                <h3>{editingItem ? `Edit ${viewMode === 'customers' ? 'Customer' : 'Supplier'}` : `Add ${viewMode === 'customers' ? 'Customer' : 'Supplier'}`}</h3>
+                <p>Enter the details below.</p>
+              </div>
+              <button className="kpi-modal__close" onClick={() => setIsModalOpen(false)}>
+                <IconX size={20} />
+              </button>
+            </div>
+            <div style={{ padding: '24px' }}>
+              {viewMode === 'customers' ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <div>
+                    <label className="modal-field-label">Customer Name</label>
+                    <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px', width: '100%' }} placeholder="e.g. Acme Corp" value={formData.name || ''} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="modal-field-label">Email</label>
+                    <input type="email" className="inventory-search__input" style={{ paddingLeft: '12px', width: '100%' }} placeholder="billing@acme.co" value={formData.email || ''} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="modal-field-label">Phone</label>
+                    <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px', width: '100%' }} placeholder="+91 98765 43210" value={formData.phone || ''} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="modal-field-label">Status</label>
+                    <select className="form-input" style={{ padding: '8px 12px', width: '100%' }} value={formData.status || 'Active'} onChange={(e) => setFormData({ ...formData, status: e.target.value })}>
+                      <option value="Active">Active</option>
+                      <option value="Inactive">Inactive</option>
+                      <option value="Pending">Pending</option>
+                    </select>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <div>
+                    <label className="modal-field-label">Supplier Name</label>
+                    <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px', width: '100%' }} placeholder="e.g. Tech Solutions" value={formData.name || ''} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="modal-field-label">Category</label>
+                    <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px', width: '100%' }} placeholder="e.g. Hardware" value={formData.category || ''} onChange={(e) => setFormData({ ...formData, category: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="modal-field-label">Contact Person</label>
+                    <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px', width: '100%' }} placeholder="e.g. Alice Smith" value={formData.contact || ''} onChange={(e) => setFormData({ ...formData, contact: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="modal-field-label">Status</label>
+                    <select className="form-input" style={{ padding: '8px 12px', width: '100%' }} value={formData.status || 'Paid'} onChange={(e) => setFormData({ ...formData, status: e.target.value })}>
+                      <option value="Paid">Paid</option>
+                      <option value="Unpaid">Unpaid</option>
+                      <option value="Overdue">Overdue</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="kpi-modal__footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+              <button className="btn-outline" onClick={() => setIsModalOpen(false)}>Cancel</button>
+              <button className="btn-primary-solid" onClick={handleSave}>{editingItem ? 'Save Changes' : 'Add'}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import './invoices-page.css';
+import useInvoiceStore from '../../stores/useInvoiceStore';
 import { IconSearch, IconEye, IconPrinter, IconX, IconDownload, IconFileText, IconDollarSign, IconCheckCircle, IconClock } from '../../components/ui/Icons';
 import ThermalInvoice from '../../components/invoices/ThermalInvoice';
 import CorporateInvoice from '../../components/invoices/CorporateInvoice';
 import GSTInvoice from '../../components/invoices/GSTInvoice';
 
-// Expanded mock data with full details for previewing
 const mockInvoicesDatabase = [
   {
     invoiceNo: "INV-1084",
@@ -72,15 +72,18 @@ const mockInvoicesDatabase = [
 ];
 
 export default function Invoices() {
+  const storeInvoices = useInvoiceStore(s => s.invoices);
   const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   
+  const invoiceSource = storeInvoices.length > 0 ? storeInvoices : mockInvoicesDatabase;
+
   // Modal state
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [invoiceLayout, setInvoiceLayout] = useState('GST');
 
   // Filter logic
-  const filteredInvoices = mockInvoicesDatabase.filter(inv => {
+  const filteredInvoices = invoiceSource.filter(inv => {
     const matchesTab = activeTab === 'All' || inv.status === activeTab;
     const matchesSearch = 
       inv.invoiceNo.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -116,10 +119,10 @@ export default function Invoices() {
 
       <div className="invoice-stats-grid">
         {(() => {
-          const totalInvoices = mockInvoicesDatabase.length;
-          const totalAmount = mockInvoicesDatabase.reduce((acc, inv) => acc + inv.grandTotal, 0);
-          const paidAmount = mockInvoicesDatabase.filter(inv => inv.status === 'Paid').reduce((acc, inv) => acc + inv.grandTotal, 0);
-          const pendingAmount = mockInvoicesDatabase.filter(inv => inv.status === 'Pending' || inv.status === 'Overdue').reduce((acc, inv) => acc + inv.grandTotal, 0);
+          const totalInvoices = invoiceSource.length;
+          const totalAmount = invoiceSource.reduce((acc, inv) => acc + inv.grandTotal, 0);
+          const paidAmount = invoiceSource.filter(inv => inv.status === 'Paid').reduce((acc, inv) => acc + inv.grandTotal, 0);
+          const pendingAmount = invoiceSource.filter(inv => inv.status === 'Pending' || inv.status === 'Overdue').reduce((acc, inv) => acc + inv.grandTotal, 0);
 
           const kpis = [
             { label: "Total Invoices", value: totalInvoices.toString(), icon: IconFileText, type: "invoices", badge: "+5%", badgeType: "up", sub: "vs last month" },

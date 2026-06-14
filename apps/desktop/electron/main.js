@@ -1,7 +1,8 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, ipcMain } from 'electron'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import fs from 'node:fs'
 
 const require = createRequire(import.meta.url)
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -24,6 +25,45 @@ export const RENDERER_DIST = path.join(process.env.APP_ROOT, 'dist')
 process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL
   ? path.join(process.env.APP_ROOT, 'public')
   : RENDERER_DIST
+
+// ── IPC Handlers ──
+
+ipcMain.handle('get-printers', async () => {
+  if (!win) return []
+  return win.webContents.getPrintersAsync()
+})
+
+ipcMain.handle('print', async (_event, options) => {
+  if (!win) return false
+  return new Promise((resolve) => {
+    win.webContents.print(
+      {
+        silent: options?.silent ?? true,
+        printBackground: options?.printBackground ?? true,
+        deviceName: options?.deviceName || '',
+        copies: options?.copies || 1,
+      },
+      (success) => resolve(success)
+    )
+  })
+})
+
+ipcMain.handle('save-file', async (_event, { filename, data }) => {
+  const { dialog } = await import('electron')
+  const result = await dialog.showSaveDialog(win, {
+    defaultPath: filename || 'invoice.pdf',
+    filters: [
+      { name: 'PDF', extensions: ['pdf'] },
+      { name: 'All Files', extensions: ['*'] },
+    ],
+  })
+  if (!result.canceled && result.filePath && data) {
+    const buffer = Buffer.from(data, 'base64')
+    fs.writeFileSync(result.filePath, buffer)
+    return result.filePath
+  }
+  return null
+})
 
 let win = null
 

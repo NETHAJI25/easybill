@@ -1,0 +1,9 @@
+{
+  "name": "@easybill/firebase",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.js",
+  "dependencies": {
+    "firebase": "^10.14.0"
+  }
+}

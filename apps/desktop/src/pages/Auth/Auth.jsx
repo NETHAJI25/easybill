@@ -42,16 +42,21 @@ function CursorTrail() {
   );
 }
 
-export default function Auth({ onLogin }) {
+import useAuthStore from '../../stores/useAuthStore';
+
+export default function Auth() {
+  const { login, signup } = useAuthStore();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isHoveringBilly, setIsHoveringBilly] = useState(false);
   
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailLength, setEmailLength] = useState(0);
   const [isEmailFocused, setIsEmailFocused] = useState(false);
   
   const [isError, setIsError] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   
   const cardRef = useRef(null);
@@ -59,18 +64,28 @@ export default function Auth({ onLogin }) {
   const shouldCloseEyes = isHoveringBilly || showPassword;
 
   // Handlers
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (password.length > 0 && password.length < 4) {
        setIsError(true);
+       setErrorMsg('Password too short (min 4 chars)');
        setTimeout(() => setIsError(false), 1000);
        return;
     }
     
-    setIsSuccess(true);
-    setTimeout(() => {
-      onLogin();
-    }, 1500);
+    try {
+      setIsSuccess(true);
+      if (isLogin) {
+        await login(email, password);
+      } else {
+        await signup(email, password);
+      }
+    } catch (err) {
+      setIsSuccess(false);
+      setIsError(true);
+      setErrorMsg(err.message || 'Authentication failed');
+      setTimeout(() => setIsError(false), 3000);
+    }
   };
 
   const handleMouseMove = (e) => {
@@ -301,7 +316,8 @@ export default function Auth({ onLogin }) {
                     placeholder={isLogin ? "Email or Mobile Number" : "Email Address"} 
                     className="auth-input"
                     required
-                    onChange={(e) => setEmailLength(e.target.value.length)}
+                    value={email}
+                    onChange={(e) => { setEmail(e.target.value); setEmailLength(e.target.value.length); }}
                     onFocus={() => setIsEmailFocused(true)}
                     onBlur={() => setIsEmailFocused(false)}
                   />
@@ -333,7 +349,7 @@ export default function Auth({ onLogin }) {
                     animate={{ opacity: 1, y: 0 }}
                     style={{ color: 'var(--clr-danger)', fontSize: '12px', fontWeight: '500', marginTop: '-8px' }}
                   >
-                    Password too short (min 4 chars)
+                    {errorMsg}
                   </motion.span>
                 )}
 
@@ -366,8 +382,9 @@ export default function Auth({ onLogin }) {
               whileHover={{ scale: 1.02, backgroundColor: "rgba(255,255,255,0.1)" }}
               whileTap={{ scale: 0.98 }}
               onClick={() => {
-                 setIsSuccess(true);
-                 setTimeout(() => onLogin(), 1500);
+                 setIsError(true);
+                 setErrorMsg('Google sign-in coming soon. Use email instead.');
+                 setTimeout(() => setIsError(false), 2000);
               }}
               className="auth-btn-social"
             >

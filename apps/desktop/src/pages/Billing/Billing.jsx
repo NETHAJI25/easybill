@@ -1,29 +1,21 @@
 import React, { useState, useRef, useEffect } from 'react';
-
 import './billing.css';
-
 import ThermalInvoice from '../../components/invoices/ThermalInvoice';
 import CorporateInvoice from '../../components/invoices/CorporateInvoice';
 import GSTInvoice from '../../components/invoices/GSTInvoice';
-
+import useInventoryStore from '../../stores/useInventoryStore';
+import useInvoiceStore from '../../stores/useInvoiceStore';
+import useCustomerStore from '../../stores/useCustomerStore';
 import {
   IconPlus, IconTrash, IconSave, IconSend, IconChevronDown, IconBarcode, IconX, IconFileText, IconPrinter, IconAlertCircle
 } from '../../components/ui/Icons';
 
-const mockInventory = [
-  { id: "PRD-201", name: "Wireless Mouse", price: 1200, stock: 14, tax: 18, hsnCode: "8471" },
-  { id: "PRD-202", name: "Mechanical Keyboard", price: 4500, stock: 45, tax: 18, hsnCode: "8471" },
-  { id: "PRD-203", name: "27-inch Monitor", price: 18000, stock: 8, tax: 28, hsnCode: "8528" },
-  { id: "PRD-204", name: "USB-C Hub", price: 2100, stock: 0, tax: 18, hsnCode: "8544" },
-  { id: "PRD-205", name: "Laptop Stand", price: 1500, stock: 120, tax: 18, hsnCode: "7616" },
-  { id: "PRD-206", name: "Noise Cancelling Headphones", price: 8500, stock: 32, tax: 18, hsnCode: "8518" },
-  { id: "PRD-207", name: "Webcam 1080p", price: 3200, stock: 3, tax: 18, hsnCode: "8525" },
-  { id: "PRD-208", name: "Ergonomic Office Chair", price: 15500, stock: 12, tax: 18, hsnCode: "9403" },
-  { id: "PRD-210", name: "1TB NVMe SSD", price: 6800, stock: 55, tax: 18, hsnCode: "8523" }
-];
-
 export default function Billing({ initialData }) {
-  const [invoiceNo, setInvoiceNo] = useState("INV-1086");
+  const inventoryItems = useInventoryStore(s => s.items);
+  const saveInvoice = useInvoiceStore(s => s.saveInvoice);
+  const getNextInvoiceNo = useInvoiceStore(s => s.getNextInvoiceNo);
+  const customers = useCustomerStore(s => s.customers);
+  const [invoiceNo, setInvoiceNo] = useState(() => getNextInvoiceNo ? getNextInvoiceNo() : "INV-1086");
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [dueDate, setDueDate] = useState(new Date().toISOString().split('T')[0]);
   const [customer, setCustomer] = useState(initialData?.customer || "");
@@ -57,7 +49,7 @@ export default function Billing({ initialData }) {
   const confirmModeSwitch = () => {
     if (pendingModeSwitch) {
       setTransactionType(pendingModeSwitch);
-      setInvoiceNo(pendingModeSwitch === 'Sale' ? "INV-1086" : "PINV-1001");
+      setInvoiceNo(pendingModeSwitch === 'Sale' ? getNextInvoiceNo() : "PINV-1001");
       setInvoiceStatus("Draft");
       setPendingModeSwitch(null);
     }
@@ -108,8 +100,8 @@ export default function Billing({ initialData }) {
   const scanTimeout = useRef(null);
 
   useEffect(() => {
-    if (initialData?.transactionType === 'Purchase' && !invoiceNo) {
-      setInvoiceNo("PINV-1001");
+    if (initialData?.transactionType === 'Purchase') {
+      setInvoiceNo(`PINV-${Date.now().toString().slice(-4)}`);
     }
   }, [initialData]);
 
@@ -123,7 +115,7 @@ export default function Billing({ initialData }) {
       if (e.key === 'Enter') {
         if (scanBuffer.current.trim()) {
           const code = scanBuffer.current.trim();
-          const product = mockInventory.find(p => p.id.toLowerCase() === code.toLowerCase() && p.stock > 0);
+          const product = inventoryItems.find(p => p.id.toLowerCase() === code.toLowerCase() && p.stock > 0);
           if (product) {
             setItems(prevItems => {
               const existingItem = prevItems.find(item => item.productId === product.id);
@@ -292,7 +284,18 @@ export default function Billing({ initialData }) {
           <button className="btn-outline" onClick={() => setShowPreviewModal(true)}>
             <IconFileText size={16} /> Preview
           </button>
-          <button className="btn-primary-solid" onClick={() => window.print()}>
+          <button className="btn-primary-solid" onClick={async () => {
+            const invoice = {
+              ...invoiceData,
+              status: invoiceStatus,
+              paymentMode,
+              paymentStatus,
+              receivedAmount: receivedVal,
+              transactionType
+            };
+            await saveInvoice(invoice);
+            window.print();
+          }}>
             <IconSend size={16} /> Generate Invoice
           </button>
         </div>
@@ -504,7 +507,7 @@ export default function Billing({ initialData }) {
                       </div>
                       {activeDropdown === item.id && (() => {
                         const searchLower = (item.name || '').toLowerCase();
-                        const filtered = mockInventory.filter(prod =>
+                        const filtered = inventoryItems.filter(prod =>
                           prod.stock > 0 &&
                           (!searchLower ||
                             prod.name.toLowerCase().includes(searchLower) ||

@@ -4,12 +4,15 @@ import Inventory from '../Inventory/Inventory';
 import Billing from '../Billing/Billing';
 import Invoices from '../Invoices/Invoices';
 import Customers from '../Customers/Customers';
+import useInvoiceStore from '../../stores/useInvoiceStore';
+import useInventoryStore from '../../stores/useInventoryStore';
+import useCustomerStore from '../../stores/useCustomerStore';
 import '../../styles/global.css';
 import '../../components/layout/layout.css';
 import './dashboard.css';
 import { IconHome, IconFileText, IconPlusCircle, IconUsers, IconPackage, IconCreditCard, IconBarChart, IconSearch, IconBell, IconPlus, IconTrendingUp, IconTrendingDown, IconDollarSign, IconArrowRight, IconClock, IconSettings, IconSend, IconCheckCircle, IconAlertCircle, IconBilly, IconUser, IconSliders, IconX, IconBriefcase, IconPieChart, IconAlertOctagon } from '../../components/ui/Icons';
 
-const availableKpis = [
+const defaultKpis = [
   { id: "rev", label: "Total Revenue", value: "₹2,45,800", change: "+12.5%", up: true, sub: "this month", iconType: "revenue" },
   { id: "inv", label: "Invoices Sent", value: "184", change: "+8.2%", up: true, sub: "this month", iconType: "invoices" },
   { id: "pend", label: "Pending Amount", value: "₹38,200", change: "-4.1%", up: false, sub: "overdue", iconType: "pending" },
@@ -19,7 +22,7 @@ const availableKpis = [
   { id: "fail", label: "Failed Payments", value: "3", change: "-1", up: true, sub: "last 7 days", iconType: "failed" },
 ];
 
-const recentInvoices = [
+const defaultRecentInvoices = [
   { id: "INV-1084", customer: "Ravi Stores", amount: "₹12,400", status: "Paid", date: "04 Jun 2026" },
   { id: "INV-1083", customer: "Metro Mart", amount: "₹8,750", status: "Pending", date: "03 Jun 2026" },
   { id: "INV-1082", customer: "Sri Traders", amount: "₹5,200", status: "Paid", date: "02 Jun 2026" },
@@ -60,7 +63,7 @@ const timelineData = [
   { text: <>Refund of ₹2,500 processed for <strong className="timeline-keyword" title="View customer profile: ABC Enterprises">ABC Enterprises</strong></>, time: "3 days ago", dotType: "danger" },
 ];
 
-const recentCustomers = [
+const defaultRecentCustomers = [
   { id: "CUS-101", name: "Acme Corp", email: "billing@acme.co", billed: "₹1,25,000", status: "Active" },
   { id: "CUS-102", name: "Globex Inc", email: "finance@globex.com", billed: "₹84,000", status: "Active" },
   { id: "CUS-103", name: "Soylent", email: "hello@soylent.com", billed: "₹32,500", status: "Inactive" },
@@ -69,7 +72,7 @@ const recentCustomers = [
   { id: "CUS-106", name: "Stark Ind", email: "tony@stark.com", billed: "₹2,50,000", status: "Active" }
 ];
 
-const recentSuppliers = [
+const defaultRecentSuppliers = [
   { id: "SUP-01", name: "Tech Solutions", category: "Hardware", balance: "₹12,500", status: "Paid" },
   { id: "SUP-02", name: "Office Depot", category: "Supplies", balance: "₹4,200", status: "Unpaid" },
   { id: "SUP-03", name: "Cloudways", category: "Software", balance: "₹8,500", status: "Paid" },
@@ -78,7 +81,7 @@ const recentSuppliers = [
   { id: "SUP-06", name: "AWS", category: "Hosting", balance: "₹22,000", status: "Unpaid" }
 ];
 
-const recentProducts = [
+const defaultRecentProducts = [
   { sku: "PRD-A1", name: "Pro Laptop", stock: 45, price: "₹85,000", status: "In Stock" },
   { sku: "PRD-A2", name: "Wireless Mouse", stock: 120, price: "₹1,500", status: "In Stock" },
   { sku: "PRD-B1", name: "4K Monitor", stock: 12, price: "₹24,000", status: "Low Stock" },
@@ -202,7 +205,17 @@ function getFormattedDate(d = new Date()) {
    Dashboard Component
    ═══════════════════════════════════════ */
 export default function Dashboard() {
-  const [active, setActive] = useState("Dashboard");
+  const [active, _setActive] = useState(() => {
+    const hash = window.location.hash.replace('#', '').replace(/^\//, '');
+    const pageMap = { '': 'Dashboard', billing: 'New Invoice', invoices: 'Invoices', customers: 'Customers', products: 'Products', settings: 'Settings', payments: 'Payments', reports: 'Reports' };
+    return pageMap[hash] || 'Dashboard';
+  });
+
+  const setActive = (page) => {
+    _setActive(page);
+    const hashMap = { Dashboard: '', 'New Invoice': 'billing', Invoices: 'invoices', Customers: 'customers', Products: 'products', Settings: 'settings', Payments: 'payments', Reports: 'reports' };
+    window.location.hash = hashMap[page] || '';
+  };
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
@@ -322,6 +335,60 @@ export default function Dashboard() {
     });
   };
 
+  const invoices = useInvoiceStore(s => s.invoices);
+  const inventoryItems = useInventoryStore(s => s.items);
+  const customers = useCustomerStore(s => s.customers);
+  const suppliers = useCustomerStore(s => s.suppliers);
+
+  // Compute real KPIs from store data
+  const totalRevenue = invoices.filter(i => i.status === 'Paid').reduce((acc, i) => acc + (i.grandTotal || 0), 0);
+  const pendingAmount = invoices.filter(i => i.status === 'Pending' || i.status === 'Overdue').reduce((acc, i) => acc + (i.grandTotal || 0), 0);
+  const activeCustomers = customers.filter(c => c.status === 'Active').length;
+  const hasRealData = invoices.length > 0 || inventoryItems.length > 0 || customers.length > 0;
+
+  const recentInvoices = invoices.length > 0
+    ? invoices.slice(0, 6).map(inv => ({
+        id: inv.invoiceNo || inv.id,
+        customer: inv.customer || inv.customerName || '',
+        amount: `₹${(inv.grandTotal || 0).toLocaleString('en-IN')}`,
+        status: inv.status || 'Draft',
+        date: inv.date || (inv.createdAt ? inv.createdAt.split('T')[0] : '')
+      }))
+    : defaultRecentInvoices;
+
+  const recentCustomers = customers.length > 0
+    ? customers.slice(0, 6).map(c => ({
+        id: c.id, name: c.name, email: c.email || '',
+        billed: c.billed || `₹${(c.totalBilled || 0).toLocaleString('en-IN')}`,
+        status: c.status || 'Active'
+      }))
+    : defaultRecentCustomers;
+
+  const recentSuppliers = suppliers.length > 0
+    ? suppliers.slice(0, 6).map(s => ({
+        id: s.id, name: s.name, category: s.category || '',
+        balance: s.balance || `₹${(s.totalBalance || 0).toLocaleString('en-IN')}`,
+        status: s.status || 'Paid'
+      }))
+    : defaultRecentSuppliers;
+
+  const recentProducts = inventoryItems.length > 0
+    ? inventoryItems.slice(0, 6).map(p => ({
+        sku: p.id || p.sku, name: p.name, stock: p.stock || 0,
+        price: `₹${(p.price || 0).toLocaleString('en-IN')}`,
+        status: p.status || 'In Stock'
+      }))
+    : defaultRecentProducts;
+
+  const availableKpis = hasRealData ? [
+    { id: "rev", label: "Total Revenue", value: `₹${totalRevenue.toLocaleString('en-IN')}`, change: "+12.5%", up: true, sub: "this month", iconType: "revenue" },
+    { id: "inv", label: "Invoices Sent", value: invoices.length.toString(), change: "+8.2%", up: true, sub: "this month", iconType: "invoices" },
+    { id: "pend", label: "Pending Amount", value: `₹${pendingAmount.toLocaleString('en-IN')}`, change: "-4.1%", up: false, sub: "overdue", iconType: "pending" },
+    { id: "cust", label: "Customers", value: activeCustomers.toString(), change: "+3.8%", up: true, sub: "total active", iconType: "customers" },
+    { id: "exp", label: "Total Expenses", value: `₹0`, change: "+2.4%", up: false, sub: "this month", iconType: "expenses" },
+    { id: "prof", label: "Net Profit", value: `₹${totalRevenue.toLocaleString('en-IN')}`, change: "+15.2%", up: true, sub: "this month", iconType: "profit" },
+    { id: "fail", label: "Failed Payments", value: invoices.filter(i => i.status === 'Overdue').length.toString(), change: "-1", up: true, sub: "last 7 days", iconType: "failed" },
+  ] : defaultKpis;
   const activeKpis = availableKpis.filter(kpi => visibleKpiIds.includes(kpi.id));
 
   const handleCreatePurchaseBill = (selectedProducts) => {
