@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import Dashboard from './Dashboard'
-import Auth from './Auth'
-import LoadingScreen from './LoadingScreen'
+import Dashboard from './pages/Dashboard/Dashboard'
+import Auth from './pages/Auth/Auth'
+import LoadingScreen from './pages/Auth/LoadingScreen'
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true)

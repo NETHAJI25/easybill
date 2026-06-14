@@ -1,152 +1,13 @@
 import { useState, useEffect } from "react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import Inventory from './Inventory';
-import Billing from './Billing';
-import "./dashboard.css";
-
-/* ═══════════════════════════════════════
-   SVG Icon Components (Lucide-inspired)
-   ═══════════════════════════════════════ */
-
-const Icon = ({ children, size = 20, ...props }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    {...props}
-  >
-    {children}
-  </svg>
-);
-
-const IconHome = (p) => (
-  <Icon {...p}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></Icon>
-);
-
-const IconFileText = (p) => (
-  <Icon {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></Icon>
-);
-
-const IconPlusCircle = (p) => (
-  <Icon {...p}><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></Icon>
-);
-
-const IconUsers = (p) => (
-  <Icon {...p}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></Icon>
-);
-
-const IconPackage = (p) => (
-  <Icon {...p}><line x1="16.5" y1="9.4" x2="7.5" y2="4.21" /><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><polyline points="3.27 6.96 12 12.01 20.73 6.96" /><line x1="12" y1="22.08" x2="12" y2="12" /></Icon>
-);
-
-const IconCreditCard = (p) => (
-  <Icon {...p}><rect x="1" y="4" width="22" height="16" rx="2" ry="2" /><line x1="1" y1="10" x2="23" y2="10" /></Icon>
-);
-
-const IconBarChart = (p) => (
-  <Icon {...p}><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></Icon>
-);
-
-const IconSearch = (p) => (
-  <Icon {...p}><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></Icon>
-);
-
-const IconBell = (p) => (
-  <Icon {...p}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></Icon>
-);
-
-const IconPlus = (p) => (
-  <Icon {...p}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></Icon>
-);
-
-const IconTrendingUp = (p) => (
-  <Icon {...p}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></Icon>
-);
-
-const IconTrendingDown = (p) => (
-  <Icon {...p}><polyline points="23 18 13.5 8.5 8.5 13.5 1 6" /><polyline points="17 18 23 18 23 12" /></Icon>
-);
-
-const IconDollarSign = (p) => (
-  <Icon {...p}><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></Icon>
-);
-
-const IconArrowRight = (p) => (
-  <Icon {...p}><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></Icon>
-);
-
-const IconClock = (p) => (
-  <Icon {...p}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></Icon>
-);
-
-const IconSettings = (p) => (
-  <Icon {...p}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" /></Icon>
-);
-
-const IconSend = (p) => (
-  <Icon {...p}><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></Icon>
-);
-
-const IconCheckCircle = (p) => (
-  <Icon {...p}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></Icon>
-);
-
-const IconAlertCircle = (p) => (
-  <Icon {...p}><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></Icon>
-);
-
-const IconBilly = (p) => (
-  <svg width={p.size || 32} height={p.size ? (p.size * 1.3) : 42} viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg" {...p}>
-    <rect x="13" y="13" width="80" height="110" rx="12" fill="rgba(0,0,0,0.15)" />
-    <rect x="10" y="10" width="80" height="110" rx="12" fill="white" stroke="var(--clr-primary)" strokeWidth="6" />
-    <path d="M25 35H75" stroke="#94A3B8" opacity="0.6" strokeWidth="6" strokeLinecap="round" />
-    <path d="M25 55H60" stroke="#94A3B8" opacity="0.6" strokeWidth="6" strokeLinecap="round" />
-    <g className="billy-eyes" style={{ transformOrigin: "50px 80px" }}>
-      <circle cx="35" cy="80" r="5" fill="#1E293B" />
-      <circle cx="65" cy="80" r="5" fill="#1E293B" />
-      <circle cx="33" cy="78" r="1.5" fill="white" />
-      <circle cx="63" cy="78" r="1.5" fill="white" />
-    </g>
-    <path d="M42 95C46 100 54 100 58 95" stroke="#F59E0B" strokeWidth="5" strokeLinecap="round" />
-    <circle cx="23" cy="86" r="4.5" fill="#F59E0B" opacity="0.4" />
-    <circle cx="77" cy="86" r="4.5" fill="#F59E0B" opacity="0.4" />
-  </svg>
-);
-
-const IconUser = (p) => (
-  <Icon {...p}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></Icon>
-);
-
-const IconSliders = (p) => (
-  <Icon {...p}><line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" /></Icon>
-);
-
-const IconX = (p) => (
-  <Icon {...p}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></Icon>
-);
-
-const IconBriefcase = (p) => (
-  <Icon {...p}><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></Icon>
-);
-
-const IconPieChart = (p) => (
-  <Icon {...p}><path d="M21.21 15.89A10 10 0 1 1 8 2.83" /><path d="M22 12A10 10 0 0 0 12 2v10z" /></Icon>
-);
-
-const IconAlertOctagon = (p) => (
-  <Icon {...p}><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></Icon>
-);
-
-
-/* ═══════════════════════════════════════
-   Data
-   ═══════════════════════════════════════ */
+import Inventory from '../Inventory/Inventory';
+import Billing from '../Billing/Billing';
+import Invoices from '../Invoices/Invoices';
+import Customers from '../Customers/Customers';
+import '../../styles/global.css';
+import '../../components/layout/layout.css';
+import './dashboard.css';
+import { IconHome, IconFileText, IconPlusCircle, IconUsers, IconPackage, IconCreditCard, IconBarChart, IconSearch, IconBell, IconPlus, IconTrendingUp, IconTrendingDown, IconDollarSign, IconArrowRight, IconClock, IconSettings, IconSend, IconCheckCircle, IconAlertCircle, IconBilly, IconUser, IconSliders, IconX, IconBriefcase, IconPieChart, IconAlertOctagon } from '../../components/ui/Icons';
 
 const availableKpis = [
   { id: "rev", label: "Total Revenue", value: "₹2,45,800", change: "+12.5%", up: true, sub: "this month", iconType: "revenue" },
@@ -284,15 +145,20 @@ const chartMetrics = [
   { id: "profit", label: "Net Profit", color: "#10B981", stroke: "#059669" }
 ];
 
-const CustomTooltip = ({ active, payload, label, selectedYear }) => {
+const CustomTooltip = ({ active, payload, label, selectedYear, isCompareMode, chartTimeframe }) => {
   if (active && payload && payload.length) {
-    const data = payload[0];
     return (
       <div className="chart-tooltip">
-        <div className="chart-tooltip__label">{label} {selectedYear}</div>
-        <div className="chart-tooltip__value" style={{ color: data.stroke }}>
-          ₹{data.value.toLocaleString()}
-        </div>
+        <div className="chart-tooltip__label">{label} {chartTimeframe === "Monthly" && !isCompareMode ? selectedYear : ""}</div>
+        {payload.map((data, index) => (
+          <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+            <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: data.stroke }} />
+            <span style={{ color: 'var(--clr-text-muted)', fontSize: '12px' }}>{data.name}:</span>
+            <span style={{ color: data.stroke, fontWeight: 600, fontSize: '13px' }}>
+              ₹{(data.value || 0).toLocaleString()}
+            </span>
+          </div>
+        ))}
       </div>
     );
   }
@@ -353,9 +219,12 @@ export default function Dashboard() {
   const [simulateNewUser, setSimulateNewUser] = useState(false);
 
   // Chart State
-  const [selectedChartMetric, setSelectedChartMetric] = useState("revenue");
+  const [selectedChartMetric, setSelectedChartMetric] = useState(["revenue"]);
   const [selectedChartYear, setSelectedChartYear] = useState("2026");
   const [isChartModalOpen, setIsChartModalOpen] = useState(false);
+  const [isCompareMode, setIsCompareMode] = useState(false);
+  const [compareYear, setCompareYear] = useState("2025");
+  const [chartTimeframe, setChartTimeframe] = useState("Monthly");
 
   // Report State
   const [selectedReportType, setSelectedReportType] = useState("invoices");
@@ -366,6 +235,9 @@ export default function Dashboard() {
 
   // Notifications State
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+
+  // Billing Initial Data State
+  const [billingInitialData, setBillingInitialData] = useState(null);
 
   const mockNotifications = [
     { id: 1, type: 'warning', title: 'Low Stock Alert', message: 'USB-C Hub is currently out of stock.', time: '10 mins ago' },
@@ -385,12 +257,23 @@ export default function Dashboard() {
 
     const savedChart = localStorage.getItem("easybill_dashboard_chart");
     if (savedChart) {
-      setSelectedChartMetric(savedChart);
+      try {
+        const parsed = JSON.parse(savedChart);
+        if (Array.isArray(parsed)) setSelectedChartMetric(parsed);
+        else setSelectedChartMetric([savedChart]);
+      } catch (e) {
+        setSelectedChartMetric([savedChart]);
+      }
     }
 
     const savedChartYear = localStorage.getItem("easybill_dashboard_year");
     if (savedChartYear) {
       setSelectedChartYear(savedChartYear);
+    }
+
+    const savedTimeframe = localStorage.getItem("easybill_dashboard_timeframe");
+    if (savedTimeframe) {
+      setChartTimeframe(savedTimeframe);
     }
 
     const savedReport = localStorage.getItem("easybill_dashboard_report");
@@ -399,14 +282,31 @@ export default function Dashboard() {
     }
   }, []);
 
-  const handleChartMetricChange = (val) => {
-    setSelectedChartMetric(val);
-    localStorage.setItem("easybill_dashboard_chart", val);
+  const handleChartMetricToggle = (val) => {
+    setSelectedChartMetric(prev => {
+      let newMetrics;
+      if (isCompareMode) {
+        newMetrics = [val];
+      } else {
+        if (prev.includes(val)) {
+          newMetrics = prev.length > 1 ? prev.filter(m => m !== val) : prev;
+        } else {
+          newMetrics = [...prev, val];
+        }
+      }
+      localStorage.setItem("easybill_dashboard_chart", JSON.stringify(newMetrics));
+      return newMetrics;
+    });
   };
 
   const handleChartYearChange = (val) => {
     setSelectedChartYear(val);
     localStorage.setItem("easybill_dashboard_year", val);
+  };
+
+  const handleTimeframeChange = (val) => {
+    setChartTimeframe(val);
+    localStorage.setItem("easybill_dashboard_timeframe", val);
   };
 
   const handleReportTypeChange = (val) => {
@@ -423,7 +323,54 @@ export default function Dashboard() {
   };
 
   const activeKpis = availableKpis.filter(kpi => visibleKpiIds.includes(kpi.id));
-  const currentChartData = chartDataByYear[selectedChartYear] || chartDataByYear["2026"];
+
+  const handleCreatePurchaseBill = (selectedProducts) => {
+    setBillingInitialData({
+      transactionType: 'Purchase',
+      customer: selectedProducts[0]?.supplierName || '',
+      items: selectedProducts.map(p => ({
+        id: Date.now() + Math.random(),
+        productId: p.id,
+        name: p.name,
+        qty: 1, // Default to 1, user can change in billing
+        rate: p.costPrice || p.price,
+        amount: p.costPrice || p.price
+      }))
+    });
+    setActive("New Invoice");
+  };
+
+  let currentChartData = [];
+  if (chartTimeframe === "Yearly") {
+    currentChartData = Object.keys(chartDataByYear).sort().map(year => {
+      const months = chartDataByYear[year];
+      const totalRev = months.reduce((acc, curr) => acc + (curr.revenue || 0), 0);
+      const totalExp = months.reduce((acc, curr) => acc + (curr.expenses || 0), 0);
+      const totalProf = months.reduce((acc, curr) => acc + (curr.profit || 0), 0);
+      return {
+        month: year,
+        revenue: totalRev,
+        expenses: totalExp,
+        profit: totalProf
+      };
+    });
+  } else {
+    const baseData = chartDataByYear[selectedChartYear] || chartDataByYear["2026"];
+    currentChartData = baseData;
+
+    if (isCompareMode) {
+      const compData = chartDataByYear[compareYear] || chartDataByYear["2025"];
+      const metric = selectedChartMetric[0] || "revenue";
+      currentChartData = baseData.map((d, i) => {
+        const compD = compData[i] || {};
+        return {
+          month: d.month,
+          [`${metric}_primary`]: d[metric],
+          [`${metric}_compare`]: compD[metric]
+        };
+      });
+    }
+  }
 
   return (
     <div className="dashboard-layout" onClick={() => setIsNotificationsOpen(false)}>
@@ -495,7 +442,7 @@ export default function Dashboard() {
             >
               {simulateNewUser ? 'Exit Empty State' : 'Simulate Empty State'}
             </button>
-            <button className="topbar__btn-primary">
+            <button className="topbar__btn-primary" onClick={() => setActive("New Invoice")}>
               <IconPlus size={16} />
               New Invoice
             </button>
@@ -535,9 +482,13 @@ export default function Dashboard() {
         {/* Content */}
         <div className="content">
           {active === "Products" ? (
-            <Inventory simulateNewUser={simulateNewUser} />
+            <Inventory simulateNewUser={simulateNewUser} onCreatePurchaseBill={handleCreatePurchaseBill} />
           ) : active === "New Invoice" ? (
-            <Billing />
+            <Billing initialData={billingInitialData} />
+          ) : active === "Invoices" ? (
+            <Invoices />
+          ) : active === "Customers" ? (
+            <Customers />
           ) : (
             <>
               {/* Welcome Banner */}
@@ -618,7 +569,7 @@ export default function Dashboard() {
                   <div className="chart-card__header">
                     <div>
                       <div className="chart-card__title">Overview</div>
-                      <div className="chart-card__subtitle">Monthly performance — {selectedChartYear}</div>
+                      <div className="chart-card__subtitle">{chartTimeframe === "Yearly" ? "Yearly aggregate performance" : `Monthly performance — ${selectedChartYear}`}</div>
                     </div>
                     <button className="btn-outline" onClick={() => setIsChartModalOpen(true)}>
                       <IconSettings size={14} />
@@ -636,6 +587,12 @@ export default function Dashboard() {
                                 <stop offset="95%" stopColor={m.color} stopOpacity={0} />
                               </linearGradient>
                             ))}
+                            {isCompareMode && chartMetrics.map(m => (
+                              <linearGradient key={`${m.id}-compare`} id={`color-${m.id}-compare`} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="#94A3B8" stopOpacity={0.3} />
+                                <stop offset="95%" stopColor="#94A3B8" stopOpacity={0} />
+                              </linearGradient>
+                            ))}
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--clr-border)" opacity={0.5} />
                           <XAxis
@@ -651,10 +608,12 @@ export default function Dashboard() {
                             tick={{ fill: 'var(--clr-text-muted)', fontSize: 12 }}
                             tickFormatter={(val) => `₹${val / 1000}k`}
                           />
-                          <Tooltip content={<CustomTooltip selectedYear={selectedChartYear} />} cursor={{ stroke: 'var(--clr-border)', strokeWidth: 1, strokeDasharray: '4 4' }} />
-                          {chartMetrics.filter(m => m.id === (simulateNewUser ? "revenue" : selectedChartMetric)).map(m => (
+                          <Tooltip content={<CustomTooltip selectedYear={selectedChartYear} isCompareMode={isCompareMode} chartTimeframe={chartTimeframe} />} cursor={{ stroke: 'var(--clr-border)', strokeWidth: 1, strokeDasharray: '4 4' }} />
+                          
+                          {(!isCompareMode || chartTimeframe === "Yearly") && chartMetrics.filter(m => simulateNewUser ? m.id === "revenue" : selectedChartMetric.includes(m.id)).map(m => (
                             <Area
                               key={m.id}
+                              name={m.label}
                               type="natural"
                               dataKey={m.id}
                               stroke={m.stroke}
@@ -664,6 +623,37 @@ export default function Dashboard() {
                               activeDot={{ r: 6, strokeWidth: 0, fill: m.stroke }}
                             />
                           ))}
+
+                          {isCompareMode && chartTimeframe === "Monthly" && (() => {
+                            const m = chartMetrics.find(x => x.id === (selectedChartMetric[0] || "revenue")) || chartMetrics[0];
+                            return (
+                              <>
+                                <Area
+                                  key={`${m.id}-compare`}
+                                  name={`${m.label} (${compareYear})`}
+                                  type="natural"
+                                  dataKey={`${m.id}_compare`}
+                                  stroke="#94A3B8"
+                                  strokeWidth={3}
+                                  strokeDasharray="5 5"
+                                  fillOpacity={1}
+                                  fill={`url(#color-${m.id}-compare)`}
+                                  activeDot={{ r: 6, strokeWidth: 0, fill: "#94A3B8" }}
+                                />
+                                <Area
+                                  key={`${m.id}-primary`}
+                                  name={`${m.label} (${selectedChartYear})`}
+                                  type="natural"
+                                  dataKey={`${m.id}_primary`}
+                                  stroke={m.stroke}
+                                  strokeWidth={3}
+                                  fillOpacity={1}
+                                  fill={`url(#color-${m.id})`}
+                                  activeDot={{ r: 6, strokeWidth: 0, fill: m.stroke }}
+                                />
+                              </>
+                            );
+                          })()}
                         </AreaChart>
                       </ResponsiveContainer>
                     </div>
@@ -676,7 +666,7 @@ export default function Dashboard() {
                         </div>
                         <div className="empty-state__title">No data to display</div>
                         <div className="empty-state__desc">Create your first invoice to unlock revenue trends and insights.</div>
-                        <button className="empty-state__btn">Create Invoice</button>
+                        <button className="empty-state__btn" onClick={() => setActive("New Invoice")}>Create Invoice</button>
                       </div>
                     )}
                   </div>
@@ -689,7 +679,12 @@ export default function Dashboard() {
                   {quickActions.map((a, i) => {
                     const ActionIcon = a.icon;
                     return (
-                      <div key={i} className="quick-action-item">
+                      <div key={i} className="quick-action-item" onClick={() => {
+                        if (a.label === 'Create Invoice') setActive('New Invoice');
+                        if (a.label === 'Add Customer') setActive('Customers');
+                        if (a.label === 'Add Product') setActive('Products');
+                        if (a.label === 'View Reports') setActive('Reports');
+                      }}>
                         <div
                           className="quick-action-item__icon"
                           style={{ background: a.bg, color: a.color }}
@@ -755,10 +750,10 @@ export default function Dashboard() {
                               <div className="empty-state__title">No data available</div>
                               <div className="empty-state__desc" style={{ marginBottom: '20px' }}>You haven't generated any data for this report yet.</div>
                               <button className="empty-state__btn">
-                                {selectedReportType === 'invoices' && 'Create Invoice'}
-                                {selectedReportType === 'customers' && 'Add Customer'}
-                                {selectedReportType === 'suppliers' && 'Add Supplier'}
-                                {selectedReportType === 'products' && 'Add Product'}
+                                {selectedReportType === 'invoices' && <span onClick={() => setActive("New Invoice")}>Create Invoice</span>}
+                                {selectedReportType === 'customers' && <span onClick={() => setActive("Customers")}>Add Customer</span>}
+                                {selectedReportType === 'suppliers' && <span onClick={() => setActive("Customers")}>Add Supplier</span>}
+                                {selectedReportType === 'products' && <span onClick={() => setActive("Products")}>Add Product</span>}
                               </button>
                             </div>
                           </td>
@@ -930,34 +925,89 @@ export default function Dashboard() {
               </div>
 
               <div className="chart-modal__section">
-                <div className="chart-modal__label">Select Metric</div>
+                <div className="chart-modal__label">Select Timeframe</div>
                 <div className="chart-modal__grid">
-                  {chartMetrics.map(m => (
+                  {["Monthly", "Yearly"].map(tf => (
                     <div
-                      key={m.id}
-                      className={`chart-modal__option ${selectedChartMetric === m.id ? 'active' : ''}`}
-                      onClick={() => handleChartMetricChange(m.id)}
+                      key={tf}
+                      className={`chart-modal__option ${chartTimeframe === tf ? 'active' : ''}`}
+                      onClick={() => handleTimeframeChange(tf)}
                     >
-                      {m.label}
+                      {tf}
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="chart-modal__section">
-                <div className="chart-modal__label">Select Year</div>
-                <div className="chart-modal__grid">
-                  {["2026", "2025", "2024"].map(year => (
-                    <div
-                      key={year}
-                      className={`chart-modal__option ${selectedChartYear === year ? 'active' : ''}`}
-                      onClick={() => handleChartYearChange(year)}
-                    >
-                      {year}
+              {chartTimeframe === "Monthly" && (
+                <div className="chart-modal__section">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                    <div className="chart-modal__label" style={{ margin: 0 }}>Compare Years</div>
+                    <div className={`kpi-switch ${isCompareMode ? "kpi-switch--on" : "kpi-switch--off"}`} onClick={() => {
+                      setIsCompareMode(!isCompareMode);
+                      if (!isCompareMode) {
+                        setSelectedChartMetric([selectedChartMetric[0] || "revenue"]);
+                      }
+                    }}>
+                      <div className="kpi-switch-handle" />
                     </div>
-                  ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="chart-modal__section">
+                <div className="chart-modal__label">Select Metric {(isCompareMode && chartTimeframe === "Monthly") ? "" : "(Multi-select)"}</div>
+                <div className="chart-modal__grid">
+                  {chartMetrics.map(m => {
+                    const isActive = selectedChartMetric.includes(m.id);
+                    return (
+                      <div
+                        key={m.id}
+                        className={`chart-modal__option ${isActive ? 'active' : ''}`}
+                        onClick={() => handleChartMetricToggle(m.id)}
+                      >
+                        {m.label} {isActive && !(isCompareMode && chartTimeframe === "Monthly") && <IconCheckCircle size={14} style={{ marginLeft: '4px' }} />}
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
+
+              {chartTimeframe === "Monthly" && (
+                <>
+                  <div className="chart-modal__section">
+                    <div className="chart-modal__label">{isCompareMode ? "Primary Year" : "Select Year"}</div>
+                    <div className="chart-modal__grid">
+                      {["2026", "2025", "2024"].map(year => (
+                        <div
+                          key={year}
+                          className={`chart-modal__option ${selectedChartYear === year ? 'active' : ''}`}
+                          onClick={() => handleChartYearChange(year)}
+                        >
+                          {year}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {isCompareMode && (
+                    <div className="chart-modal__section">
+                      <div className="chart-modal__label">Compare With Year</div>
+                      <div className="chart-modal__grid">
+                        {["2026", "2025", "2024"].filter(y => y !== selectedChartYear).map(year => (
+                          <div
+                            key={year}
+                            className={`chart-modal__option ${compareYear === year ? 'active' : ''}`}
+                            onClick={() => setCompareYear(year)}
+                          >
+                            {year}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
 
               <div className="kpi-modal__footer">
                 <button className="btn-primary-solid" onClick={() => setIsChartModalOpen(false)}>Done</button>

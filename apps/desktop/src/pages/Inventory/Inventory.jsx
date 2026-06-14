@@ -1,30 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import './dashboard.css';
+import './inventory.css';
 
-// SVG Icons
-const Icon = ({ children, size = 20, ...props }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...props}>
-    {children}
-  </svg>
-);
-const IconSearch = (p) => <Icon {...p}><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></Icon>;
-const IconPlus = (p) => <Icon {...p}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></Icon>;
-const IconFilter = (p) => <Icon {...p}><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></Icon>;
-const IconBox = (p) => <Icon {...p}><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><polyline points="3.27 6.96 12 12.01 20.73 6.96" /><line x1="12" y1="22.08" x2="12" y2="12" /></Icon>;
-const IconAlertTriangle = (p) => <Icon {...p}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></Icon>;
-const IconX = (p) => <Icon {...p}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></Icon>;
-const IconList = (p) => <Icon {...p}><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></Icon>;
-const IconGrid = (p) => <Icon {...p}><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></Icon>;
-const IconUpload = (p) => <Icon {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></Icon>;
-const IconDownload = (p) => <Icon {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></Icon>;
-const IconImage = (p) => <Icon {...p}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></Icon>;
-const IconTrash = (p) => <Icon {...p}><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></Icon>;
-const IconPrinter = (p) => <Icon {...p}><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></Icon>;
-const IconTag = (p) => <Icon {...p}><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></Icon>;
-const IconClock = (p) => <Icon {...p}><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></Icon>;
-const IconCheckSquare = (p) => <Icon {...p}><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></Icon>;
-const IconSquare = (p) => <Icon {...p}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></Icon>;
-const IconEdit = (p) => <Icon {...p}><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></Icon>;
+import {
+  IconSearch, IconPlus, IconFilter, IconBox, IconAlertTriangle,
+  IconX, IconList, IconGrid, IconUpload, IconDownload, IconImage,
+  IconTrash, IconPrinter, IconTag, IconClock, IconCheckSquare,
+  IconSquare, IconEdit, IconBarcode
+} from '../../components/ui/Icons';
 
 // Mock Inventory Data
 const generateHistory = (stock) => {
@@ -35,28 +17,58 @@ const generateHistory = (stock) => {
 };
 
 const initialInventory = [
-  { id: "PRD-201", name: "Wireless Mouse", category: "Electronics", stock: 14, price: 1200, costPrice: 800, lowStockThreshold: 15, barcode: "8901234567890", location: "Aisle 4, Shelf B", status: "Low Stock", image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&q=80", description: "Ergonomic wireless mouse with 2.4GHz USB receiver. Features 3 adjustable DPI levels and up to 18 months of battery life.", history: generateHistory(14) },
-  { id: "PRD-202", name: "Mechanical Keyboard", category: "Electronics", stock: 45, price: 4500, costPrice: 2800, lowStockThreshold: 10, barcode: "8901234567891", location: "Aisle 4, Shelf C", status: "In Stock", image: "https://images.unsplash.com/photo-1595225476474-87563907a212?w=400&q=80", description: "RGB backlit mechanical gaming keyboard with tactile blue switches. Aluminum frame construction for maximum durability.", history: generateHistory(45) },
-  { id: "PRD-203", name: "27-inch Monitor", category: "Displays", stock: 8, price: 18000, costPrice: 12500, lowStockThreshold: 10, barcode: "8901234567892", location: "Aisle 1, Shelf A", status: "Low Stock", image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=400&q=80", history: generateHistory(8) },
-  { id: "PRD-204", name: "USB-C Hub", category: "Accessories", stock: 0, price: 2100, costPrice: 900, lowStockThreshold: 20, barcode: "8901234567893", location: "Aisle 5, Shelf A", status: "Out of Stock", image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=400&q=80", history: generateHistory(0) },
-  { id: "PRD-205", name: "Laptop Stand", category: "Accessories", stock: 120, price: 1500, costPrice: 650, lowStockThreshold: 30, barcode: "8901234567894", location: "Aisle 5, Shelf B", status: "In Stock", image: "https://images.unsplash.com/photo-1615663245857-ac93bb7c3f3f?w=400&q=80", history: generateHistory(120) },
-  { id: "PRD-206", name: "Noise Cancelling Headphones", category: "Audio", stock: 32, price: 8500, costPrice: 5000, lowStockThreshold: 15, barcode: "8901234567895", location: "Aisle 2, Shelf A", status: "In Stock", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80", history: generateHistory(32) },
-  { id: "PRD-207", name: "Webcam 1080p", category: "Electronics", stock: 3, price: 3200, costPrice: 1500, lowStockThreshold: 10, barcode: "8901234567896", location: "Aisle 4, Shelf A", status: "Low Stock", image: "https://images.unsplash.com/photo-1599640842225-85d111c60e6b?w=400&q=80", history: generateHistory(3) },
-  { id: "PRD-208", name: "Ergonomic Office Chair", category: "Furniture", stock: 12, price: 15500, costPrice: 9000, lowStockThreshold: 5, barcode: "8901234567897", location: "Warehouse B", status: "In Stock", image: "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?w=400&q=80", history: generateHistory(12) },
-  { id: "PRD-209", name: "Bluetooth Speaker", category: "Audio", stock: 0, price: 4200, costPrice: 2000, lowStockThreshold: 10, barcode: "8901234567898", location: "Aisle 2, Shelf B", status: "Out of Stock", image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80", history: generateHistory(0) },
-  { id: "PRD-210", name: "1TB NVMe SSD", category: "Components", stock: 55, price: 6800, costPrice: 4200, lowStockThreshold: 20, barcode: "8901234567899", location: "Aisle 3, Shelf A", status: "In Stock", image: "https://images.unsplash.com/photo-1597848212624-a19eb35e2651?w=400&q=80", history: generateHistory(55) },
-  { id: "PRD-211", name: "Gaming Mouse Pad", category: "Accessories", stock: 85, price: 900, costPrice: 350, lowStockThreshold: 20, barcode: "8901234567900", location: "Aisle 5, Shelf C", status: "In Stock", image: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=400&q=80", history: generateHistory(85) },
-  { id: "PRD-212", name: "Dual Monitor Arm", category: "Accessories", stock: 5, price: 5400, costPrice: 3200, lowStockThreshold: 10, barcode: "8901234567901", location: "Aisle 1, Shelf B", status: "Low Stock", image: "https://images.unsplash.com/photo-1616423640778-28d1b53229bd?w=400&q=80", history: generateHistory(5) },
-  { id: "PRD-213", name: "Smart Watch", category: "Wearables", stock: 22, price: 12500, costPrice: 7000, lowStockThreshold: 10, barcode: "8901234567902", location: "Aisle 6, Shelf A", status: "In Stock", image: "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=400&q=80", history: generateHistory(22) },
-  { id: "PRD-214", name: "Wireless Earbuds", category: "Audio", stock: 65, price: 3800, costPrice: 1500, lowStockThreshold: 20, barcode: "8901234567903", location: "Aisle 2, Shelf C", status: "In Stock", image: "https://images.unsplash.com/photo-1572569438065-1c3905fec238?w=400&q=80", history: generateHistory(65) },
-  { id: "PRD-215", name: "HD Projector", category: "Displays", stock: 2, price: 24000, costPrice: 15000, lowStockThreshold: 5, barcode: "8901234567904", location: "Aisle 1, Shelf C", status: "Low Stock", image: "https://images.unsplash.com/photo-1535016120720-40c746a47ea6?w=400&q=80", history: generateHistory(2) },
-  { id: "PRD-216", name: "Power Bank 20000mAh", category: "Accessories", stock: 0, price: 1800, costPrice: 800, lowStockThreshold: 15, barcode: "8901234567905", location: "Aisle 5, Shelf D", status: "Out of Stock", image: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=400&q=80", history: generateHistory(0) },
-  { id: "PRD-217", name: "Graphics Tablet", category: "Electronics", stock: 18, price: 9500, costPrice: 6000, lowStockThreshold: 10, barcode: "8901234567906", location: "Aisle 4, Shelf D", status: "In Stock", image: "https://images.unsplash.com/photo-1560428586-44485ce0353c?w=400&q=80", history: generateHistory(18) },
+  { id: "PRD-201", name: "Wireless Mouse", category: "Electronics", stock: 14, price: 1200, costPrice: 800, supplierName: "Tech Solutions", supplierPhone: "+91 98765 43210", supplierEmail: "contact@techsolutions.com", lowStockThreshold: 15, barcode: "8901234567890", location: "Aisle 4, Shelf B", status: "Low Stock", image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&q=80", description: "Ergonomic wireless mouse with 2.4GHz USB receiver. Features 3 adjustable DPI levels and up to 18 months of battery life.", history: generateHistory(14), tax: 18, hsnCode: "8471" },
+  { id: "PRD-202", name: "Mechanical Keyboard", category: "Electronics", stock: 45, price: 4500, costPrice: 2800, supplierName: "Tech Solutions", supplierPhone: "+91 98765 43210", supplierEmail: "contact@techsolutions.com", lowStockThreshold: 10, barcode: "8901234567891", location: "Aisle 4, Shelf C", status: "In Stock", image: "https://images.unsplash.com/photo-1595225476474-87563907a212?w=400&q=80", description: "RGB backlit mechanical gaming keyboard with tactile blue switches. Aluminum frame construction for maximum durability.", history: generateHistory(45), tax: 18, hsnCode: "8471" },
+  { id: "PRD-203", name: "27-inch Monitor", category: "Displays", stock: 8, price: 18000, costPrice: 12500, supplierName: "Global Traders", supplierPhone: "+91 98765 43211", supplierEmail: "contact@globaltraders.com", lowStockThreshold: 10, barcode: "8901234567892", location: "Aisle 1, Shelf A", status: "Low Stock", image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=400&q=80", history: generateHistory(8), tax: 28, hsnCode: "8528" },
+  { id: "PRD-204", name: "USB-C Hub", category: "Accessories", stock: 0, price: 2100, costPrice: 900, supplierName: "Office Depot", supplierPhone: "+91 98765 43212", supplierEmail: "contact@officedepot.com", lowStockThreshold: 20, barcode: "8901234567893", location: "Aisle 5, Shelf A", status: "Out of Stock", image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=400&q=80", history: generateHistory(0), tax: 18, hsnCode: "8544" },
+  { id: "PRD-205", name: "Laptop Stand", category: "Accessories", stock: 120, price: 1500, costPrice: 650, supplierName: "Office Depot", supplierPhone: "+91 98765 43212", supplierEmail: "contact@officedepot.com", lowStockThreshold: 30, barcode: "8901234567894", location: "Aisle 5, Shelf B", status: "In Stock", image: "https://images.unsplash.com/photo-1615663245857-ac93bb7c3f3f?w=400&q=80", history: generateHistory(120), tax: 18, hsnCode: "7616" },
+  { id: "PRD-206", name: "Noise Cancelling Headphones", category: "Audio", stock: 32, price: 8500, costPrice: 5000, supplierName: "Tech Solutions", supplierPhone: "+91 98765 43210", supplierEmail: "contact@techsolutions.com", lowStockThreshold: 15, barcode: "8901234567895", location: "Aisle 2, Shelf A", status: "In Stock", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80", history: generateHistory(32), tax: 18, hsnCode: "8518" },
+  { id: "PRD-207", name: "Webcam 1080p", category: "Electronics", stock: 3, price: 3200, costPrice: 1500, supplierName: "Global Traders", supplierPhone: "+91 98765 43211", supplierEmail: "contact@globaltraders.com", lowStockThreshold: 10, barcode: "8901234567896", location: "Aisle 4, Shelf A", status: "Low Stock", image: "https://images.unsplash.com/photo-1599640842225-85d111c60e6b?w=400&q=80", history: generateHistory(3), tax: 18, hsnCode: "8525" },
+  { id: "PRD-208", name: "Ergonomic Office Chair", category: "Furniture", stock: 12, price: 15500, costPrice: 9000, supplierName: "Office Depot", supplierPhone: "+91 98765 43212", supplierEmail: "contact@officedepot.com", lowStockThreshold: 5, barcode: "8901234567897", location: "Warehouse B", status: "In Stock", image: "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?w=400&q=80", history: generateHistory(12), tax: 18, hsnCode: "9403" },
+  { id: "PRD-209", name: "Bluetooth Speaker", category: "Audio", stock: 0, price: 4200, costPrice: 2000, supplierName: "Tech Solutions", supplierPhone: "+91 98765 43210", supplierEmail: "contact@techsolutions.com", lowStockThreshold: 10, barcode: "8901234567898", location: "Aisle 2, Shelf B", status: "Out of Stock", image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80", history: generateHistory(0), tax: 18, hsnCode: "8518" },
+  { id: "PRD-210", name: "1TB NVMe SSD", category: "Components", stock: 55, price: 6800, costPrice: 4200, supplierName: "Global Traders", supplierPhone: "+91 98765 43211", supplierEmail: "contact@globaltraders.com", lowStockThreshold: 20, barcode: "8901234567899", location: "Aisle 3, Shelf A", status: "In Stock", image: "https://images.unsplash.com/photo-1597848212624-a19eb35e2651?w=400&q=80", history: generateHistory(55), tax: 18, hsnCode: "8523" },
+  { id: "PRD-211", name: "Gaming Mouse Pad", category: "Accessories", stock: 85, price: 900, costPrice: 350, supplierName: "Tech Solutions", supplierPhone: "+91 98765 43210", supplierEmail: "contact@techsolutions.com", lowStockThreshold: 20, barcode: "8901234567900", location: "Aisle 5, Shelf C", status: "In Stock", image: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=400&q=80", history: generateHistory(85), tax: 18, hsnCode: "4016" },
+  { id: "PRD-212", name: "Dual Monitor Arm", category: "Accessories", stock: 5, price: 5400, costPrice: 3200, supplierName: "Global Traders", supplierPhone: "+91 98765 43211", supplierEmail: "contact@globaltraders.com", lowStockThreshold: 10, barcode: "8901234567901", location: "Aisle 1, Shelf B", status: "Low Stock", image: "https://images.unsplash.com/photo-1616423640778-28d1b53229bd?w=400&q=80", history: generateHistory(5), tax: 18, hsnCode: "7616" },
+  { id: "PRD-213", name: "Smart Watch", category: "Wearables", stock: 22, price: 12500, costPrice: 7000, supplierName: "Global Traders", supplierPhone: "+91 98765 43211", supplierEmail: "contact@globaltraders.com", lowStockThreshold: 10, barcode: "8901234567902", location: "Aisle 6, Shelf A", status: "In Stock", image: "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=400&q=80", history: generateHistory(22), tax: 18, hsnCode: "8517" },
+  { id: "PRD-214", name: "Wireless Earbuds", category: "Audio", stock: 65, price: 3800, costPrice: 1500, supplierName: "Tech Solutions", supplierPhone: "+91 98765 43210", supplierEmail: "contact@techsolutions.com", lowStockThreshold: 20, barcode: "8901234567903", location: "Aisle 2, Shelf C", status: "In Stock", image: "https://images.unsplash.com/photo-1572569438065-1c3905fec238?w=400&q=80", history: generateHistory(65), tax: 18, hsnCode: "8518" },
+  { id: "PRD-215", name: "HD Projector", category: "Displays", stock: 2, price: 24000, costPrice: 15000, supplierName: "Global Traders", supplierPhone: "+91 98765 43211", supplierEmail: "contact@globaltraders.com", lowStockThreshold: 5, barcode: "8901234567904", location: "Aisle 1, Shelf C", status: "Low Stock", image: "https://images.unsplash.com/photo-1535016120720-40c746a47ea6?w=400&q=80", history: generateHistory(2), tax: 28, hsnCode: "8528" },
+  { id: "PRD-216", name: "Power Bank 20000mAh", category: "Accessories", stock: 0, price: 1800, costPrice: 800, supplierName: "Tech Solutions", supplierPhone: "+91 98765 43210", supplierEmail: "contact@techsolutions.com", lowStockThreshold: 15, barcode: "8901234567905", location: "Aisle 5, Shelf D", status: "Out of Stock", image: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=400&q=80", history: generateHistory(0), tax: 18, hsnCode: "8507" },
+  { id: "PRD-217", name: "Graphics Tablet", category: "Electronics", stock: 18, price: 9500, costPrice: 6000, supplierName: "Global Traders", supplierPhone: "+91 98765 43211", supplierEmail: "contact@globaltraders.com", lowStockThreshold: 10, barcode: "8901234567906", location: "Aisle 4, Shelf D", status: "In Stock", image: "https://images.unsplash.com/photo-1560428586-44485ce0353c?w=400&q=80", history: generateHistory(18), tax: 18, hsnCode: "8471" },
 ];
 
-export default function Inventory({ simulateNewUser }) {
+export default function Inventory({ simulateNewUser, onCreatePurchaseBill }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [filter, setFilter] = useState("All");
+  const [isScanning, setIsScanning] = useState(false);
+  const scanBuffer = useRef("");
+  const scanTimeout = useRef(null);
+
+  useEffect(() => {
+    if (!isScanning) return;
+
+    const handleKeyDown = (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+      if (e.key === 'Enter') {
+        if (scanBuffer.current.trim()) {
+          setSearchQuery(scanBuffer.current.trim());
+          scanBuffer.current = "";
+        }
+      } else if (e.key.length === 1) {
+        scanBuffer.current += e.key;
+        if (scanTimeout.current) clearTimeout(scanTimeout.current);
+        scanTimeout.current = setTimeout(() => {
+          scanBuffer.current = "";
+        }, 150);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (scanTimeout.current) clearTimeout(scanTimeout.current);
+    };
+  }, [isScanning]);
+
   const [viewMode, setViewMode] = useState("list");
   const [activeTab, setActiveTab] = useState("basic");
   const [hasBatch, setHasBatch] = useState(false);
@@ -72,8 +84,50 @@ export default function Inventory({ simulateNewUser }) {
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [viewProductTab, setViewProductTab] = useState("details");
   const [isBulkEditModalOpen, setIsBulkEditModalOpen] = useState(false);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const filterRef = useRef(null);
+  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+  const filterPanelRef = useRef(null);
+  
+  const [isSortPanelOpen, setIsSortPanelOpen] = useState(false);
+  const sortPanelRef = useRef(null);
+  
+  const [filters, setFilters] = useState({
+    categories: [],
+    statuses: [],
+    priceMin: '',
+    priceMax: '',
+    stockMin: '',
+    stockMax: ''
+  });
+
+  const [sortConfig, setSortConfig] = useState({ key: '', direction: 'asc' });
+
+  const getActiveFilterCount = () => {
+    let count = filters.categories.length + filters.statuses.length;
+    if (filters.priceMin !== '') count++;
+    if (filters.priceMax !== '') count++;
+    if (filters.stockMin !== '') count++;
+    if (filters.stockMax !== '') count++;
+    return count;
+  };
+
+  const toggleFilterArray = (field, value) => {
+    setFilters(prev => {
+      const array = prev[field];
+      if (array.includes(value)) {
+        return { ...prev, [field]: array.filter(item => item !== value) };
+      } else {
+        return { ...prev, [field]: [...array, value] };
+      }
+    });
+  };
+
+  const handleFilterChange = (field, value) => {
+    setFilters(prev => ({ ...prev, [field]: value }));
+  };
+
+  const clearFilters = () => {
+    setFilters({ categories: [], statuses: [], priceMin: '', priceMax: '', stockMin: '', stockMax: '' });
+  };
 
   const [addCategoryOpen, setAddCategoryOpen] = useState(false);
   const [selectedAddCategory, setSelectedAddCategory] = useState("Furniture");
@@ -83,24 +137,50 @@ export default function Inventory({ simulateNewUser }) {
   const [selectedBulkCategory, setSelectedBulkCategory] = useState("-- No Change --");
   const bulkCategoryRef = useRef(null);
 
+  const [barcodeValue, setBarcodeValue] = useState("");
+  const [discountType, setDiscountType] = useState("%"); // % or ₹
+  const [bulkDiscountType, setBulkDiscountType] = useState("%"); // % or ₹
+  const [taxOpen, setTaxOpen] = useState(false);
+  const [selectedTax, setSelectedTax] = useState("GST 18%");
+  const taxRef = useRef(null);
+
+  const [unitOpen, setUnitOpen] = useState(false);
+  const [selectedUnit, setSelectedUnit] = useState("Pcs");
+  const unitRef = useRef(null);
+
   useEffect(() => {
     if (editingProduct) {
       setSelectedAddCategory(editingProduct.category || "Furniture");
+      setBarcodeValue(editingProduct.barcode || "");
+      setSelectedTax(editingProduct.tax ? `GST ${editingProduct.tax}%` : "GST 18%");
+      setSelectedUnit(editingProduct.unit || "Pcs");
     } else {
       setSelectedAddCategory("Furniture");
+      setBarcodeValue("");
+      setSelectedTax("GST 18%");
+      setSelectedUnit("Pcs");
     }
   }, [editingProduct]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (filterRef.current && !filterRef.current.contains(event.target)) {
-        setIsFilterOpen(false);
+      if (filterPanelRef.current && !filterPanelRef.current.contains(event.target)) {
+        setIsFilterPanelOpen(false);
+      }
+      if (sortPanelRef.current && !sortPanelRef.current.contains(event.target)) {
+        setIsSortPanelOpen(false);
       }
       if (addCategoryRef.current && !addCategoryRef.current.contains(event.target)) {
         setAddCategoryOpen(false);
       }
       if (bulkCategoryRef.current && !bulkCategoryRef.current.contains(event.target)) {
         setBulkCategoryOpen(false);
+      }
+      if (taxRef.current && !taxRef.current.contains(event.target)) {
+        setTaxOpen(false);
+      }
+      if (unitRef.current && !unitRef.current.contains(event.target)) {
+        setUnitOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -109,11 +189,39 @@ export default function Inventory({ simulateNewUser }) {
 
   const inventoryData = simulateNewUser ? [] : initialInventory;
 
-  const filteredData = inventoryData.filter(item => {
-    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || item.id.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesFilter = filter === "All" || item.status === filter;
-    return matchesSearch && matchesFilter;
+  const filteredData = [...inventoryData].filter(item => {
+    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || item.id.toLowerCase().includes(searchQuery.toLowerCase()) || (item.barcode && item.barcode.includes(searchQuery));
+    const matchesCategory = filters.categories.length === 0 || filters.categories.includes(item.category);
+    const matchesStatus = filters.statuses.length === 0 || filters.statuses.includes(item.status);
+    const matchesPriceMin = filters.priceMin === '' || item.price >= parseFloat(filters.priceMin);
+    const matchesPriceMax = filters.priceMax === '' || item.price <= parseFloat(filters.priceMax);
+    const matchesStockMin = filters.stockMin === '' || item.stock >= parseInt(filters.stockMin);
+    const matchesStockMax = filters.stockMax === '' || item.stock <= parseInt(filters.stockMax);
+    
+    return matchesSearch && matchesCategory && matchesStatus && matchesPriceMin && matchesPriceMax && matchesStockMin && matchesStockMax;
+  }).sort((a, b) => {
+    if (!sortConfig.key) return 0;
+    
+    let aValue = a[sortConfig.key];
+    let bValue = b[sortConfig.key];
+    
+    if (typeof aValue === 'string') {
+      aValue = aValue.toLowerCase();
+      bValue = bValue.toLowerCase();
+    }
+    
+    if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+    if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+    return 0;
   });
+
+  const handleSort = (key) => {
+    let direction = 'asc';
+    if (sortConfig.key === key && sortConfig.direction === 'asc') {
+      direction = 'desc';
+    }
+    setSortConfig({ key, direction });
+  };
 
   const toggleSelectAll = () => {
     if (selectedProductIds.length === filteredData.length) {
@@ -233,55 +341,31 @@ export default function Inventory({ simulateNewUser }) {
       </div>
 
       {/* Table */}
-      <div className="invoices-card">
-        <div className="invoices-card__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
+      <div className="invoices-card" style={{ minHeight: '550px' }}>
+        <div className="invoices-card__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
+          <div style={{ minWidth: 'max-content' }}>
             <div className="invoices-card__title">Product Catalog</div>
             <div className="invoices-card__subtitle">Manage your inventory items</div>
           </div>
 
-          <div className="inventory-toolbar__left" style={{ flex: 'none', width: 'auto', display: 'flex', gap: '16px', alignItems: 'center' }}>
-            {selectedProductIds.length > 0 && (
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', padding: '6px 16px', backgroundColor: 'var(--clr-primary-bg)', borderRadius: 'var(--radius-full)', border: '1px solid rgba(99, 102, 241, 0.2)', boxShadow: '0 2px 8px rgba(99, 102, 241, 0.1)' }}>
-                <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--clr-primary)', marginRight: '4px' }}>{selectedProductIds.length} selected</span>
-                
-                {selectedProductIds.length < filteredData.length && (
-                  <button className="btn-outline" style={{ padding: '4px 10px', fontSize: '11px', borderRadius: 'var(--radius-full)', background: 'white', borderColor: 'var(--clr-primary-light)', color: 'var(--clr-primary)', fontWeight: 600 }} onClick={toggleSelectAll}>
-                    Select All
-                  </button>
-                )}
-                <button className="btn-outline" style={{ padding: '4px 10px', fontSize: '11px', borderRadius: 'var(--radius-full)', background: 'white', borderColor: 'var(--clr-primary-light)', color: 'var(--clr-primary)', fontWeight: 600 }} onClick={() => setSelectedProductIds([])}>
-                  Unselect
-                </button>
-                
-                <div style={{ width: '1px', height: '16px', backgroundColor: 'var(--clr-primary-light)', margin: '0 4px' }} />
-                
-                <button className="btn-outline" style={{ padding: '4px 10px', fontSize: '11px', borderRadius: 'var(--radius-full)', background: 'white', borderColor: 'var(--clr-primary-light)', color: 'var(--clr-primary)', fontWeight: 600 }} onClick={() => window.print()}>
-                  <IconPrinter size={14} style={{ marginRight: '4px' }} /> Print
-                </button>
-                {selectedProductIds.length === 1 && (
-                  <button className="btn-outline" style={{ padding: '4px 10px', fontSize: '11px', borderRadius: 'var(--radius-full)', background: 'white', borderColor: 'var(--clr-primary-light)', color: 'var(--clr-primary)', fontWeight: 600 }} onClick={() => {
-                    const item = inventoryData.find(i => i.id === selectedProductIds[0]);
-                    setEditingProduct(item);
-                    setActiveTab("basic");
-                    setHasBatch(false);
-                    setHasExpiry(false);
-                    setCustomFields([]);
-                    setIsAddProductModalOpen(true);
-                  }}>
-                    <IconEdit size={14} style={{ marginRight: '4px' }} /> Edit
-                  </button>
-                )}
-                {selectedProductIds.length > 1 && (
-                  <button className="btn-outline" style={{ padding: '4px 10px', fontSize: '11px', borderRadius: 'var(--radius-full)', background: 'white', borderColor: 'var(--clr-primary-light)', color: 'var(--clr-primary)', fontWeight: 600 }} onClick={() => setIsBulkEditModalOpen(true)}>
-                    <IconEdit size={14} style={{ marginRight: '4px' }} /> Bulk Edit
-                  </button>
-                )}
-                <button className="btn-outline" style={{ padding: '4px 10px', fontSize: '11px', borderRadius: 'var(--radius-full)', background: 'white', color: 'var(--clr-danger)', borderColor: 'rgba(239, 68, 68, 0.3)', fontWeight: 600 }} onClick={() => setSelectedProductIds([])}>
-                  <IconTrash size={14} style={{ marginRight: '4px' }} /> Delete
-                </button>
-              </div>
-            )}
+          <div className="inventory-toolbar__left" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'flex-end' }}>
+
+            <button
+              onClick={() => setIsScanning(!isScanning)}
+              className={`btn-outline ${isScanning ? 'active' : ''}`}
+              style={{ 
+                padding: '6px 16px', fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', 
+                gap: '8px', height: '36px', backgroundColor: isScanning ? 'var(--clr-primary-bg)' : 'var(--clr-surface)',
+                color: isScanning ? 'var(--clr-primary)' : 'var(--clr-text)',
+                borderColor: isScanning ? 'var(--clr-primary)' : 'var(--clr-border)',
+                transition: 'all 0.2s'
+              }}
+              title="When active, you can use a hardware barcode scanner anywhere on the screen"
+            >
+              <IconBarcode size={16} />
+              {isScanning ? 'Scanner Active' : 'Enable Scanner'}
+            </button>
+
             <div className="view-toggle-group">
               <button className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`} onClick={() => setViewMode('list')} title="List View">
                 <IconList size={16} />
@@ -295,75 +379,237 @@ export default function Inventory({ simulateNewUser }) {
               <IconSearch size={16} className="inventory-search__icon" />
               <input
                 type="text"
-                placeholder="Search by SKU or Name..."
+                placeholder="Search by SKU, Name, or Barcode..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="inventory-search__input"
               />
             </div>
-            <div className="inventory-filter" ref={filterRef} style={{ position: 'relative' }}>
-              <IconFilter size={16} className="inventory-filter__icon" style={{ zIndex: 1 }} />
-              <div 
-                className="inventory-filter__select" 
+            
+            <div className="inventory-sort-panel" ref={sortPanelRef} style={{ position: 'relative' }}>
+              <button 
+                className={`btn-outline ${isSortPanelOpen ? 'active' : ''}`} 
                 style={{ 
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', 
-                  cursor: 'pointer', paddingLeft: '36px', paddingRight: '12px', 
-                  height: '36px', border: '1px solid var(--clr-border)', 
-                  borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--clr-surface)', 
-                  minWidth: '150px', color: 'var(--clr-text)', fontSize: '13px', fontWeight: 500
+                  padding: '6px 16px', fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', 
+                  gap: '8px', height: '36px', backgroundColor: isSortPanelOpen ? 'var(--clr-primary-bg)' : 'var(--clr-surface)',
+                  color: isSortPanelOpen ? 'var(--clr-primary)' : 'var(--clr-text)',
+                  borderColor: isSortPanelOpen ? 'var(--clr-primary)' : 'var(--clr-border)',
+                  transition: 'all 0.2s'
                 }}
-                onClick={() => setIsFilterOpen(!isFilterOpen)}
+                onClick={() => setIsSortPanelOpen(!isSortPanelOpen)}
               >
-                <span>{filter === 'All' ? 'All Statuses' : filter}</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--clr-text-muted)', marginLeft: '8px', transform: isFilterOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}>
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l4-4l4 4m-4-4v14"/><path d="M21 15l-4 4l-4-4m4 4V5"/></svg>
+                Sort: {sortConfig.key ? `${sortConfig.key === 'name' ? 'Name' : sortConfig.key === 'price' ? 'Price' : 'Stock'} ${sortConfig.direction === 'asc' ? '↑' : '↓'}` : 'Default'}
+              </button>
 
-              {isFilterOpen && (
-                <div 
-                  style={{ 
-                    position: 'absolute', top: 'calc(100% + 4px)', left: 0, width: '100%', 
-                    backgroundColor: 'var(--clr-surface)', border: '1px solid var(--clr-border)', 
-                    borderRadius: 'var(--radius-md)', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', 
-                    zIndex: 100, overflowY: 'auto', overflowX: 'hidden', maxHeight: '180px' 
-                  }}
-                >
-                  {['All', 'In Stock', 'Low Stock', 'Out of Stock'].map((status, idx) => (
-                    <div 
-                      key={status}
-                      style={{ 
-                        padding: '10px 14px', fontSize: '13px', cursor: 'pointer', 
-                        backgroundColor: filter === status ? 'var(--clr-primary-bg)' : 'transparent', 
-                        color: filter === status ? 'var(--clr-primary)' : 'var(--clr-text)', 
-                        fontWeight: filter === status ? 600 : 400,
-                        borderBottom: idx < 3 ? '1px solid var(--clr-border)' : 'none',
-                        transition: 'background-color 0.1s'
-                      }}
-                      onClick={() => { setFilter(status); setIsFilterOpen(false); }}
-                      onMouseEnter={(e) => { if(filter !== status) e.target.style.backgroundColor = 'var(--clr-primary-bg)'; }}
-                      onMouseLeave={(e) => { if(filter !== status) e.target.style.backgroundColor = 'transparent'; }}
-                    >
-                      {status === 'All' ? 'All Statuses' : status}
+              {isSortPanelOpen && (
+                <div style={{
+                  position: 'absolute', top: 'calc(100% + 8px)', right: 0, width: '220px',
+                  backgroundColor: 'var(--clr-surface)', border: '1px solid var(--clr-border)',
+                  borderRadius: 'var(--radius-lg)', boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
+                  zIndex: 100, overflow: 'hidden', display: 'flex', flexDirection: 'column',
+                  padding: '8px 0'
+                }}>
+                  {[
+                    { key: '', dir: 'asc', label: 'Default' },
+                    { key: 'name', dir: 'asc', label: 'Name (A-Z)' },
+                    { key: 'name', dir: 'desc', label: 'Name (Z-A)' },
+                    { key: 'price', dir: 'asc', label: 'Price (Low to High)' },
+                    { key: 'price', dir: 'desc', label: 'Price (High to Low)' },
+                    { key: 'stock', dir: 'asc', label: 'Stock (Low to High)' },
+                    { key: 'stock', dir: 'desc', label: 'Stock (High to Low)' }
+                  ].map((option, idx) => {
+                    const isActive = sortConfig.key === option.key && (option.key === '' || sortConfig.direction === option.dir);
+                    return (
+                      <div 
+                        key={idx}
+                        onClick={() => {
+                          setSortConfig({ key: option.key, direction: option.dir });
+                          setIsSortPanelOpen(false);
+                        }}
+                        style={{ 
+                          padding: '10px 16px', fontSize: '13px', cursor: 'pointer',
+                          backgroundColor: isActive ? 'var(--clr-primary-bg)' : 'transparent',
+                          color: isActive ? 'var(--clr-primary)' : 'var(--clr-text)',
+                          fontWeight: isActive ? 600 : 400,
+                          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                          transition: 'background-color 0.1s'
+                        }}
+                        onMouseEnter={(e) => { if(!isActive) e.target.style.backgroundColor = 'var(--clr-surface-hover)'; }}
+                        onMouseLeave={(e) => { if(!isActive) e.target.style.backgroundColor = 'transparent'; }}
+                      >
+                        {option.label}
+                        {isActive && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5l10 -10"/></svg>}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            <div className="inventory-filter-panel" ref={filterPanelRef} style={{ position: 'relative' }}>
+              <button 
+                className={`btn-outline ${isFilterPanelOpen || getActiveFilterCount() > 0 ? 'active' : ''}`} 
+                style={{ 
+                  padding: '6px 16px', fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', 
+                  gap: '8px', height: '36px', backgroundColor: (isFilterPanelOpen || getActiveFilterCount() > 0) ? 'var(--clr-primary-bg)' : 'var(--clr-surface)',
+                  color: (isFilterPanelOpen || getActiveFilterCount() > 0) ? 'var(--clr-primary)' : 'var(--clr-text)',
+                  borderColor: (isFilterPanelOpen || getActiveFilterCount() > 0) ? 'var(--clr-primary)' : 'var(--clr-border)',
+                  transition: 'all 0.2s'
+                }}
+                onClick={() => setIsFilterPanelOpen(!isFilterPanelOpen)}
+              >
+                <IconFilter size={16} /> 
+                Filters 
+                {getActiveFilterCount() > 0 && <span style={{ background: 'var(--clr-primary)', color: 'white', borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', marginLeft: '4px' }}>{getActiveFilterCount()}</span>}
+              </button>
+
+              {isFilterPanelOpen && (
+                <div style={{
+                  position: 'absolute', top: 'calc(100% + 8px)', right: 0, width: '320px',
+                  backgroundColor: 'var(--clr-surface)', border: '1px solid var(--clr-border)',
+                  borderRadius: 'var(--radius-lg)', boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
+                  zIndex: 100, overflow: 'hidden', display: 'flex', flexDirection: 'column'
+                }}>
+                  <div style={{ padding: '16px', borderBottom: '1px solid var(--clr-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600 }}>Filter Criteria</h4>
+                    {getActiveFilterCount() > 0 && (
+                      <button className="btn-link" style={{ fontSize: '12px', padding: 0, color: 'var(--clr-primary)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }} onClick={clearFilters}>Clear All</button>
+                    )}
+                  </div>
+                  
+                  <div style={{ padding: '16px', maxHeight: '400px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    {/* Status */}
+                    <div>
+                      <label className="modal-field-label">Status</label>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
+                        {['In Stock', 'Low Stock', 'Out of Stock'].map(status => (
+                          <div 
+                            key={status}
+                            onClick={() => toggleFilterArray('statuses', status)}
+                            style={{ 
+                              padding: '6px 12px', fontSize: '12px', borderRadius: 'var(--radius-full)', cursor: 'pointer',
+                              border: `1px solid ${filters.statuses.includes(status) ? 'var(--clr-primary)' : 'var(--clr-border)'}`,
+                              backgroundColor: filters.statuses.includes(status) ? 'var(--clr-primary-bg)' : 'transparent',
+                              color: filters.statuses.includes(status) ? 'var(--clr-primary)' : 'var(--clr-text)',
+                              fontWeight: filters.statuses.includes(status) ? 600 : 400,
+                              transition: 'all 0.1s'
+                            }}
+                          >
+                            {status}
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  ))}
+
+                    {/* Category */}
+                    <div>
+                      <label className="modal-field-label">Category</label>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
+                        {Array.from(new Set(inventoryData.map(item => item.category))).map(cat => (
+                          <div 
+                            key={cat}
+                            onClick={() => toggleFilterArray('categories', cat)}
+                            style={{ 
+                              padding: '6px 12px', fontSize: '12px', borderRadius: 'var(--radius-full)', cursor: 'pointer',
+                              border: `1px solid ${filters.categories.includes(cat) ? 'var(--clr-primary)' : 'var(--clr-border)'}`,
+                              backgroundColor: filters.categories.includes(cat) ? 'var(--clr-primary-bg)' : 'transparent',
+                              color: filters.categories.includes(cat) ? 'var(--clr-primary)' : 'var(--clr-text)',
+                              fontWeight: filters.categories.includes(cat) ? 600 : 400,
+                              transition: 'all 0.1s'
+                            }}
+                          >
+                            {cat}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Price Range */}
+                    <div>
+                      <label className="modal-field-label">Price Range (₹)</label>
+                      <div style={{ display: 'flex', gap: '12px', marginTop: '8px', alignItems: 'center' }}>
+                        <input type="number" className="inventory-search__input" style={{ width: '100%', paddingLeft: '12px', fontSize: '13px' }} placeholder="Min" value={filters.priceMin} onChange={e => handleFilterChange('priceMin', e.target.value)} />
+                        <span style={{ color: 'var(--clr-text-muted)' }}>-</span>
+                        <input type="number" className="inventory-search__input" style={{ width: '100%', paddingLeft: '12px', fontSize: '13px' }} placeholder="Max" value={filters.priceMax} onChange={e => handleFilterChange('priceMax', e.target.value)} />
+                      </div>
+                    </div>
+
+                    {/* Stock Quantity Range */}
+                    <div>
+                      <label className="modal-field-label">Stock Quantity</label>
+                      <div style={{ display: 'flex', gap: '12px', marginTop: '8px', alignItems: 'center' }}>
+                        <input type="number" className="inventory-search__input" style={{ width: '100%', paddingLeft: '12px', fontSize: '13px' }} placeholder="Min" value={filters.stockMin} onChange={e => handleFilterChange('stockMin', e.target.value)} />
+                        <span style={{ color: 'var(--clr-text-muted)' }}>-</span>
+                        <input type="number" className="inventory-search__input" style={{ width: '100%', paddingLeft: '12px', fontSize: '13px' }} placeholder="Max" value={filters.stockMax} onChange={e => handleFilterChange('stockMax', e.target.value)} />
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
           </div>
         </div>
 
+        {selectedProductIds.length > 0 && (
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '12px 24px', backgroundColor: 'var(--clr-primary-bg)', borderBottom: '1px solid var(--clr-border-light)' }}>
+            <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--clr-primary)' }}>{selectedProductIds.length} items selected</span>
+            <div style={{ width: '1px', height: '16px', backgroundColor: 'var(--clr-primary-light)', margin: '0 4px' }} />
+            
+            {selectedProductIds.length < filteredData.length && (
+              <button className="btn-outline" style={{ padding: '6px 14px', fontSize: '12px', borderRadius: 'var(--radius-full)', background: 'white', borderColor: 'var(--clr-primary-light)', color: 'var(--clr-primary)', fontWeight: 600 }} onClick={toggleSelectAll}>
+                Select All
+              </button>
+            )}
+            <button className="btn-outline" style={{ padding: '6px 14px', fontSize: '12px', borderRadius: 'var(--radius-full)', background: 'white', borderColor: 'var(--clr-primary-light)', color: 'var(--clr-primary)', fontWeight: 600 }} onClick={() => setSelectedProductIds([])}>
+              Unselect
+            </button>
+            
+            <button className="btn-outline" style={{ padding: '6px 14px', fontSize: '12px', borderRadius: 'var(--radius-full)', background: 'white', borderColor: 'var(--clr-primary-light)', color: 'var(--clr-primary)', fontWeight: 600 }} onClick={() => window.print()}>
+              <IconPrinter size={14} style={{ marginRight: '4px' }} /> Print
+            </button>
+            <button className="btn-primary-solid" style={{ padding: '6px 14px', fontSize: '12px', borderRadius: 'var(--radius-full)', fontWeight: 600 }} onClick={() => {
+              if (onCreatePurchaseBill) {
+                const selectedItems = inventoryData.filter(i => selectedProductIds.includes(i.id));
+                onCreatePurchaseBill(selectedItems);
+              }
+            }}>
+              <IconBox size={14} style={{ marginRight: '4px' }} /> Create Purchase Bill
+            </button>
+            {selectedProductIds.length === 1 && (
+              <button className="btn-outline" style={{ padding: '6px 14px', fontSize: '12px', borderRadius: 'var(--radius-full)', background: 'white', borderColor: 'var(--clr-primary-light)', color: 'var(--clr-primary)', fontWeight: 600 }} onClick={() => {
+                const item = inventoryData.find(i => i.id === selectedProductIds[0]);
+                setEditingProduct(item);
+                setActiveTab("basic");
+                setHasBatch(false);
+                setHasExpiry(false);
+                setCustomFields([]);
+                setIsAddProductModalOpen(true);
+              }}>
+                <IconEdit size={14} style={{ marginRight: '4px' }} /> Edit
+              </button>
+            )}
+            {selectedProductIds.length > 1 && (
+              <button className="btn-outline" style={{ padding: '6px 14px', fontSize: '12px', borderRadius: 'var(--radius-full)', background: 'white', borderColor: 'var(--clr-primary-light)', color: 'var(--clr-primary)', fontWeight: 600 }} onClick={() => setIsBulkEditModalOpen(true)}>
+                <IconEdit size={14} style={{ marginRight: '4px' }} /> Bulk Edit
+              </button>
+            )}
+            <button className="btn-outline" style={{ padding: '6px 14px', fontSize: '12px', borderRadius: 'var(--radius-full)', background: 'white', color: 'var(--clr-danger)', borderColor: 'rgba(239, 68, 68, 0.3)', fontWeight: 600 }} onClick={() => setSelectedProductIds([])}>
+              <IconTrash size={14} style={{ marginRight: '4px' }} /> Delete
+            </button>
+          </div>
+        )}
+
         {viewMode === 'list' ? (
           <table className="invoices-table">
             <thead>
               <tr>
                 <th style={{ width: '40px' }}></th>
-                <th>SKU</th>
-                <th>Product Name</th>
-                <th>Category</th>
-                <th>Stock</th>
-                <th>Price</th>
-                <th>Status</th>
+                <th onClick={() => handleSort('id')} style={{ cursor: 'pointer', userSelect: 'none' }}>SKU <span style={{color: 'var(--clr-text-muted)'}}>{sortConfig.key === 'id' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : '↕'}</span></th>
+                <th onClick={() => handleSort('name')} style={{ cursor: 'pointer', userSelect: 'none' }}>Product Name <span style={{color: 'var(--clr-text-muted)'}}>{sortConfig.key === 'name' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : '↕'}</span></th>
+                <th onClick={() => handleSort('category')} style={{ cursor: 'pointer', userSelect: 'none' }}>Category <span style={{color: 'var(--clr-text-muted)'}}>{sortConfig.key === 'category' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : '↕'}</span></th>
+                <th onClick={() => handleSort('stock')} style={{ cursor: 'pointer', userSelect: 'none' }}>Stock <span style={{color: 'var(--clr-text-muted)'}}>{sortConfig.key === 'stock' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : '↕'}</span></th>
+                <th onClick={() => handleSort('price')} style={{ cursor: 'pointer', userSelect: 'none' }}>Price <span style={{color: 'var(--clr-text-muted)'}}>{sortConfig.key === 'price' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : '↕'}</span></th>
+                <th onClick={() => handleSort('status')} style={{ cursor: 'pointer', userSelect: 'none' }}>Status <span style={{color: 'var(--clr-text-muted)'}}>{sortConfig.key === 'status' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : '↕'}</span></th>
                 <th></th>
               </tr>
             </thead>
@@ -482,7 +728,7 @@ export default function Inventory({ simulateNewUser }) {
       {/* Add / Edit Product Modal */}
       {isAddProductModalOpen && (
         <div className="kpi-modal-overlay" onClick={() => setIsAddProductModalOpen(false)}>
-          <div className="kpi-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '800px' }}>
+          <div className="kpi-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '1100px', width: '90%', borderRadius: '20px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
             <div className="kpi-modal__header">
               <div className="kpi-modal__title-group">
                 <h3>{editingProduct ? "Edit Product" : "Add New Product"}</h3>
@@ -541,26 +787,42 @@ export default function Inventory({ simulateNewUser }) {
                       </div>
                       <div style={{ flex: 1 }}>
                         <label className="modal-field-label">Barcode</label>
-                        <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="Scan barcode" defaultValue={editingProduct?.barcode || ""} />
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px', flex: 1 }} placeholder="Scan barcode" value={barcodeValue} onChange={(e) => setBarcodeValue(e.target.value)} />
+                          <button className="btn-outline" style={{ padding: '0 16px', fontSize: '13px', fontWeight: 600, color: 'var(--clr-primary)', borderColor: 'var(--clr-primary)', backgroundColor: 'var(--clr-primary-bg)', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }} onClick={() => {
+                            const timestamp = new Date().getTime().toString();
+                            const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+                            setBarcodeValue((timestamp.slice(-10) + random));
+                          }}>
+                            <IconTag size={16} /> Generate
+                          </button>
+                        </div>
                       </div>
                     </div>
 
-                    <div style={{ marginTop: '16px', position: 'relative', zIndex: 99 }}>
+                    <div style={{ marginTop: '24px', position: 'relative', zIndex: 99 }}>
                       <label className="modal-field-label">Category</label>
                       <div className="inventory-filter" ref={addCategoryRef} style={{ position: 'relative' }}>
                         <div 
                           className="inventory-filter__select" 
                           style={{ 
                             display: 'flex', alignItems: 'center', justifyContent: 'space-between', 
-                            cursor: 'pointer', padding: '0 12px', 
+                            cursor: 'text', padding: '0 12px', 
                             height: '36px', border: '1px solid var(--clr-border)', 
                             borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--clr-surface)', 
                             width: '100%', color: 'var(--clr-text)', fontSize: '13px', fontWeight: 500
                           }}
-                          onClick={() => setAddCategoryOpen(!addCategoryOpen)}
+                          onClick={() => setAddCategoryOpen(true)}
                         >
-                          <span>{selectedAddCategory}</span>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--clr-text-muted)', marginLeft: '8px', transform: addCategoryOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}>
+                          <input 
+                            type="text" 
+                            value={selectedAddCategory} 
+                            onChange={(e) => { setSelectedAddCategory(e.target.value); setAddCategoryOpen(true); }}
+                            onFocus={() => setAddCategoryOpen(true)}
+                            placeholder="Select or type category"
+                            style={{ border: 'none', background: 'transparent', outline: 'none', width: '100%', color: 'var(--clr-text)', fontSize: '13px', fontWeight: 500 }}
+                          />
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--clr-text-muted)', marginLeft: '8px', transform: addCategoryOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', flexShrink: 0 }}>
                             <polyline points="6 9 12 15 18 9"></polyline>
                           </svg>
                         </div>
@@ -574,7 +836,9 @@ export default function Inventory({ simulateNewUser }) {
                               zIndex: 100, overflowY: 'auto', overflowX: 'hidden', maxHeight: '180px' 
                             }}
                           >
-                            {['Furniture', 'Electronics', 'Accessories', 'Audio', 'Displays', 'Components', 'Wearables'].map((cat, idx) => (
+                            {['Furniture', 'Electronics', 'Accessories', 'Audio', 'Displays', 'Components', 'Wearables']
+                              .filter(cat => cat.toLowerCase().includes(selectedAddCategory.toLowerCase()))
+                              .map((cat, idx, arr) => (
                               <div 
                                 key={cat}
                                 style={{ 
@@ -582,7 +846,7 @@ export default function Inventory({ simulateNewUser }) {
                                   backgroundColor: selectedAddCategory === cat ? 'var(--clr-primary-bg)' : 'transparent', 
                                   color: selectedAddCategory === cat ? 'var(--clr-primary)' : 'var(--clr-text)', 
                                   fontWeight: selectedAddCategory === cat ? 600 : 400,
-                                  borderBottom: idx < 6 ? '1px solid var(--clr-border)' : 'none',
+                                  borderBottom: idx < arr.length - 1 ? '1px solid var(--clr-border)' : 'none',
                                   transition: 'background-color 0.1s'
                                 }}
                                 onClick={() => { setSelectedAddCategory(cat); setAddCategoryOpen(false); }}
@@ -597,7 +861,135 @@ export default function Inventory({ simulateNewUser }) {
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '16px', marginTop: '16px' }}>
+                    <div style={{ display: 'flex', gap: '24px', marginTop: '24px' }}>
+                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}>
+                        <label className="modal-field-label">HSN/SAC Code</label>
+                        <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. 8471" defaultValue={editingProduct?.hsnCode || ""} />
+                      </div>
+                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', position: 'relative', zIndex: 98 }}>
+                        <label className="modal-field-label">Tax / GST</label>
+                        <div className="inventory-filter" ref={taxRef} style={{ position: 'relative' }}>
+                          <div 
+                            className="inventory-filter__select" 
+                            style={{ 
+                              display: 'flex', alignItems: 'center', justifyContent: 'space-between', 
+                              cursor: 'text', padding: '0 12px', 
+                              height: '36px', border: '1px solid var(--clr-border)', 
+                              borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--clr-surface)', 
+                              width: '100%', color: 'var(--clr-text)', fontSize: '13px', fontWeight: 500
+                            }}
+                            onClick={() => setTaxOpen(true)}
+                          >
+                            <input 
+                              type="text" 
+                              value={selectedTax} 
+                              onChange={(e) => { setSelectedTax(e.target.value); setTaxOpen(true); }}
+                              onFocus={() => setTaxOpen(true)}
+                              placeholder="Select or type tax"
+                              style={{ border: 'none', background: 'transparent', outline: 'none', width: '100%', color: 'var(--clr-text)', fontSize: '13px', fontWeight: 500 }}
+                            />
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--clr-text-muted)', marginLeft: '8px', transform: taxOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', flexShrink: 0 }}>
+                              <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                          </div>
+
+                          {taxOpen && (
+                            <div 
+                              style={{ 
+                                position: 'absolute', top: 'calc(100% + 4px)', left: 0, width: '100%', 
+                                backgroundColor: 'var(--clr-surface)', border: '1px solid var(--clr-border)', 
+                                borderRadius: 'var(--radius-md)', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', 
+                                zIndex: 100, overflowY: 'auto', overflowX: 'hidden', maxHeight: '180px' 
+                              }}
+                            >
+                              {['Exempt', 'GST 0%', 'GST 3%', 'GST 5%', 'GST 12%', 'GST 18%', 'GST 28%', 'IGST']
+                                .filter(tax => tax.toLowerCase().includes(selectedTax.toLowerCase()))
+                                .map((tax, idx, arr) => (
+                                <div 
+                                  key={tax}
+                                  style={{ 
+                                    padding: '10px 14px', fontSize: '13px', cursor: 'pointer', 
+                                    backgroundColor: selectedTax === tax ? 'var(--clr-primary-bg)' : 'transparent', 
+                                    color: selectedTax === tax ? 'var(--clr-primary)' : 'var(--clr-text)', 
+                                    fontWeight: selectedTax === tax ? 600 : 400,
+                                    borderBottom: idx < arr.length - 1 ? '1px solid var(--clr-border)' : 'none',
+                                    transition: 'background-color 0.1s'
+                                  }}
+                                  onClick={() => { setSelectedTax(tax); setTaxOpen(false); }}
+                                  onMouseEnter={(e) => { if(selectedTax !== tax) e.target.style.backgroundColor = 'var(--clr-primary-bg)'; }}
+                                  onMouseLeave={(e) => { if(selectedTax !== tax) e.target.style.backgroundColor = 'transparent'; }}
+                                >
+                                  {tax}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', position: 'relative', zIndex: 97 }}>
+                        <label className="modal-field-label">Unit</label>
+                        <div className="inventory-filter" ref={unitRef} style={{ position: 'relative' }}>
+                          <div 
+                            className="inventory-filter__select" 
+                            style={{ 
+                              display: 'flex', alignItems: 'center', justifyContent: 'space-between', 
+                              cursor: 'text', padding: '0 12px', 
+                              height: '36px', border: '1px solid var(--clr-border)', 
+                              borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--clr-surface)', 
+                              width: '100%', color: 'var(--clr-text)', fontSize: '13px', fontWeight: 500
+                            }}
+                            onClick={() => setUnitOpen(true)}
+                          >
+                            <input 
+                              type="text" 
+                              value={selectedUnit} 
+                              onChange={(e) => { setSelectedUnit(e.target.value); setUnitOpen(true); }}
+                              onFocus={() => setUnitOpen(true)}
+                              placeholder="Select or type unit"
+                              style={{ border: 'none', background: 'transparent', outline: 'none', width: '100%', color: 'var(--clr-text)', fontSize: '13px', fontWeight: 500 }}
+                            />
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--clr-text-muted)', marginLeft: '8px', transform: unitOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', flexShrink: 0 }}>
+                              <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                          </div>
+
+                          {unitOpen && (
+                            <div 
+                              style={{ 
+                                position: 'absolute', top: 'calc(100% + 4px)', left: 0, width: '100%', 
+                                backgroundColor: 'var(--clr-surface)', border: '1px solid var(--clr-border)', 
+                                borderRadius: 'var(--radius-md)', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', 
+                                zIndex: 100, overflowY: 'auto', overflowX: 'hidden', maxHeight: '180px' 
+                              }}
+                            >
+                              {['Pcs', 'Kgs', 'Ltrs', 'Box', 'Pack', 'Dozen']
+                                .filter(u => u.toLowerCase().includes(selectedUnit.toLowerCase()))
+                                .map((u, idx, arr) => (
+                                <div 
+                                  key={u}
+                                  style={{ 
+                                    padding: '10px 14px', fontSize: '13px', cursor: 'pointer', 
+                                    backgroundColor: selectedUnit === u ? 'var(--clr-primary-bg)' : 'transparent', 
+                                    color: selectedUnit === u ? 'var(--clr-primary)' : 'var(--clr-text)', 
+                                    fontWeight: selectedUnit === u ? 600 : 400,
+                                    borderBottom: idx < arr.length - 1 ? '1px solid var(--clr-border)' : 'none',
+                                    transition: 'background-color 0.1s'
+                                  }}
+                                  onClick={() => { setSelectedUnit(u); setUnitOpen(false); }}
+                                  onMouseEnter={(e) => { if(selectedUnit !== u) e.target.style.backgroundColor = 'var(--clr-primary-bg)'; }}
+                                  onMouseLeave={(e) => { if(selectedUnit !== u) e.target.style.backgroundColor = 'transparent'; }}
+                                >
+                                  {u}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '24px', marginTop: '24px' }}>
                       <div style={{ flex: 1 }}>
                         <label className="modal-field-label">Selling Price (₹)</label>
                         <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="0" defaultValue={editingProduct?.price || ""} />
@@ -607,12 +999,18 @@ export default function Inventory({ simulateNewUser }) {
                         <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="0" defaultValue={editingProduct?.costPrice || ""} />
                       </div>
                       <div style={{ flex: 1 }}>
-                        <label className="modal-field-label">Discount (%)</label>
-                        <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="0" defaultValue={editingProduct?.discount || ""} />
+                        <label className="modal-field-label">Discount</label>
+                        <div style={{ display: 'flex', border: '1px solid var(--clr-border)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
+                          <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px', flex: 1, border: 'none', borderRadius: 0 }} placeholder="0" defaultValue={editingProduct?.discount || ""} />
+                          <div style={{ display: 'flex' }}>
+                            <button className={`btn-outline ${discountType === '%' ? 'active' : ''}`} style={{ padding: '0 8px', border: 'none', borderLeft: '1px solid var(--clr-border)', borderRadius: 0, backgroundColor: discountType === '%' ? 'var(--clr-primary-bg)' : 'transparent', color: discountType === '%' ? 'var(--clr-primary)' : 'var(--clr-text)' }} onClick={() => setDiscountType('%')}>%</button>
+                            <button className={`btn-outline ${discountType === '₹' ? 'active' : ''}`} style={{ padding: '0 8px', border: 'none', borderLeft: '1px solid var(--clr-border)', borderRadius: 0, backgroundColor: discountType === '₹' ? 'var(--clr-primary-bg)' : 'transparent', color: discountType === '₹' ? 'var(--clr-primary)' : 'var(--clr-text)' }} onClick={() => setDiscountType('₹')}>₹</button>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '16px', marginTop: '16px' }}>
+                    <div style={{ display: 'flex', gap: '24px', marginTop: '24px' }}>
                       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
                         <label className="modal-field-label">Initial Stock</label>
                         <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="0" defaultValue={editingProduct?.stock || ""} />
@@ -621,11 +1019,9 @@ export default function Inventory({ simulateNewUser }) {
                         <label className="modal-field-label">Low Stock Alert</label>
                         <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="10" defaultValue={editingProduct?.lowStockThreshold || ""} />
                       </div>
-                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-                        <label className="modal-field-label">Tax / GST (%)</label>
-                        <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. 18" defaultValue={editingProduct?.tax || ""} />
-                      </div>
                     </div>
+
+
                   </div>
                 </div>
               ) : (
@@ -634,16 +1030,16 @@ export default function Inventory({ simulateNewUser }) {
                     <h4 style={{ fontSize: '14px', marginBottom: '16px', color: 'var(--clr-text)' }}>Supplier Information</h4>
                     <div style={{ marginBottom: '16px' }}>
                       <label className="modal-field-label">Supplier Name</label>
-                      <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. ABC Supplies Ltd." />
+                      <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. ABC Supplies Ltd." defaultValue={editingProduct?.supplierName || ""} />
                     </div>
                     <div style={{ display: 'flex', gap: '16px' }}>
                       <div style={{ flex: 1 }}>
                         <label className="modal-field-label">Supplier Phone</label>
-                        <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. +91 98765 43210" />
+                        <input type="text" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. +91 98765 43210" defaultValue={editingProduct?.supplierPhone || ""} />
                       </div>
                       <div style={{ flex: 1 }}>
                         <label className="modal-field-label">Supplier Email</label>
-                        <input type="email" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. contact@supplier.com" />
+                        <input type="email" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="e.g. contact@supplier.com" defaultValue={editingProduct?.supplierEmail || ""} />
                       </div>
                     </div>
 
@@ -904,6 +1300,8 @@ export default function Inventory({ simulateNewUser }) {
                       <div><span style={{ color: 'var(--clr-text-muted)' }}>Barcode:</span> <span style={{ color: 'var(--clr-text)', fontWeight: 500 }}>{viewingProduct.barcode || 'N/A'}</span></div>
                       <div><span style={{ color: 'var(--clr-text-muted)' }}>Batch No:</span> <span style={{ color: 'var(--clr-text)', fontWeight: 500 }}>{viewingProduct.batchNo || 'N/A'}</span></div>
                       <div><span style={{ color: 'var(--clr-text-muted)' }}>Expiry Date:</span> <span style={{ color: 'var(--clr-text)', fontWeight: 500 }}>{viewingProduct.expiryDate || 'N/A'}</span></div>
+                      <div><span style={{ color: 'var(--clr-text-muted)' }}>HSN/SAC:</span> <span style={{ color: 'var(--clr-text)', fontWeight: 500 }}>{viewingProduct.hsnCode || 'N/A'}</span></div>
+                      <div><span style={{ color: 'var(--clr-text-muted)' }}>Tax Rate:</span> <span style={{ color: 'var(--clr-text)', fontWeight: 500 }}>{viewingProduct.tax ? `GST ${viewingProduct.tax}%` : 'N/A'}</span></div>
                     </div>
                   </div>
 
@@ -1046,7 +1444,7 @@ export default function Inventory({ simulateNewUser }) {
       {/* Bulk Edit Modal */}
       {isBulkEditModalOpen && (
         <div className="kpi-modal-overlay" onClick={() => setIsBulkEditModalOpen(false)}>
-          <div className="kpi-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '800px' }}>
+          <div className="kpi-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '800px', borderRadius: '20px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
             <div className="kpi-modal__header">
               <div className="kpi-modal__title-group">
                 <h3>Bulk Edit Products</h3>
@@ -1073,15 +1471,22 @@ export default function Inventory({ simulateNewUser }) {
                         className="inventory-filter__select" 
                         style={{ 
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between', 
-                          cursor: 'pointer', padding: '0 12px', 
+                          cursor: 'text', padding: '0 12px', 
                           height: '36px', border: '1px solid var(--clr-border)', 
                           borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--clr-surface)', 
                           width: '100%', color: 'var(--clr-text)', fontSize: '13px', fontWeight: 500
                         }}
-                        onClick={() => setBulkCategoryOpen(!bulkCategoryOpen)}
+                        onClick={() => setBulkCategoryOpen(true)}
                       >
-                        <span>{selectedBulkCategory}</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--clr-text-muted)', marginLeft: '8px', transform: bulkCategoryOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}>
+                        <input 
+                          type="text" 
+                          value={selectedBulkCategory} 
+                          onChange={(e) => { setSelectedBulkCategory(e.target.value); setBulkCategoryOpen(true); }}
+                          onFocus={() => setBulkCategoryOpen(true)}
+                          placeholder="Select or type category"
+                          style={{ border: 'none', background: 'transparent', outline: 'none', width: '100%', color: 'var(--clr-text)', fontSize: '13px', fontWeight: 500 }}
+                        />
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--clr-text-muted)', marginLeft: '8px', transform: bulkCategoryOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', flexShrink: 0 }}>
                           <polyline points="6 9 12 15 18 9"></polyline>
                         </svg>
                       </div>
@@ -1095,7 +1500,9 @@ export default function Inventory({ simulateNewUser }) {
                             zIndex: 100, overflowY: 'auto', overflowX: 'hidden', maxHeight: '180px' 
                           }}
                         >
-                          {['-- No Change --', 'Furniture', 'Electronics', 'Accessories', 'Audio', 'Displays', 'Components', 'Wearables'].map((cat, idx) => (
+                          {['-- No Change --', 'Furniture', 'Electronics', 'Accessories', 'Audio', 'Displays', 'Components', 'Wearables']
+                            .filter(cat => cat.toLowerCase().includes(selectedBulkCategory.toLowerCase()))
+                            .map((cat, idx, arr) => (
                             <div 
                               key={cat}
                               style={{ 
@@ -1103,7 +1510,7 @@ export default function Inventory({ simulateNewUser }) {
                                 backgroundColor: selectedBulkCategory === cat ? 'var(--clr-primary-bg)' : 'transparent', 
                                 color: selectedBulkCategory === cat ? 'var(--clr-primary)' : 'var(--clr-text)', 
                                 fontWeight: selectedBulkCategory === cat ? 600 : 400,
-                                borderBottom: idx < 7 ? '1px solid var(--clr-border)' : 'none',
+                                borderBottom: idx < arr.length - 1 ? '1px solid var(--clr-border)' : 'none',
                                 transition: 'background-color 0.1s'
                               }}
                               onClick={() => { setSelectedBulkCategory(cat); setBulkCategoryOpen(false); }}
@@ -1128,8 +1535,14 @@ export default function Inventory({ simulateNewUser }) {
                       <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="Leave blank for no change" />
                     </div>
                     <div style={{ flex: 1 }}>
-                      <label className="modal-field-label">Discount (%)</label>
-                      <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px' }} placeholder="Leave blank for no change" />
+                      <label className="modal-field-label">Discount</label>
+                      <div style={{ display: 'flex', border: '1px solid var(--clr-border)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
+                        <input type="number" className="inventory-search__input" style={{ paddingLeft: '12px', flex: 1, border: 'none', borderRadius: 0 }} placeholder="Leave blank" />
+                        <div style={{ display: 'flex' }}>
+                          <button className={`btn-outline ${bulkDiscountType === '%' ? 'active' : ''}`} style={{ padding: '0 8px', border: 'none', borderLeft: '1px solid var(--clr-border)', borderRadius: 0, backgroundColor: bulkDiscountType === '%' ? 'var(--clr-primary-bg)' : 'transparent', color: bulkDiscountType === '%' ? 'var(--clr-primary)' : 'var(--clr-text)' }} onClick={() => setBulkDiscountType('%')}>%</button>
+                          <button className={`btn-outline ${bulkDiscountType === '₹' ? 'active' : ''}`} style={{ padding: '0 8px', border: 'none', borderLeft: '1px solid var(--clr-border)', borderRadius: 0, backgroundColor: bulkDiscountType === '₹' ? 'var(--clr-primary-bg)' : 'transparent', color: bulkDiscountType === '₹' ? 'var(--clr-primary)' : 'var(--clr-text)' }} onClick={() => setBulkDiscountType('₹')}>₹</button>
+                        </div>
+                      </div>
                     </div>
                   </div>
 

@@ -22,6 +22,45 @@
   margin: 0;
 }
 
+.billing-header, .billing-card {
+  opacity: 0;
+  animation: fadeInUp 0.5s ease-out forwards;
+}
+.billing-header { animation-delay: 0.1s; }
+.billing-card { animation-delay: 0.2s; }
+
+/* ── View Toggle ── */
+.view-toggle-group {
+  display: flex;
+  background: var(--clr-surface-hover);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: 2px;
+}
+
+.view-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--clr-text-muted);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.view-toggle-btn:hover {
+  color: var(--clr-text);
+}
+
+.view-toggle-btn.active {
+  background: var(--clr-surface);
+  color: var(--clr-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
 .text-muted {
   color: var(--clr-text-muted);
 }
@@ -140,11 +179,21 @@
   background: var(--clr-surface);
   transition: all 0.2s ease;
   outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 .form-input:focus {
   border-color: var(--clr-primary);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.form-input[readonly] {
+  background-color: var(--clr-surface-hover);
+  color: var(--clr-text-muted);
+  cursor: not-allowed;
+  border-color: var(--clr-border-light);
 }
 
 .billing-items-section {
@@ -444,4 +493,143 @@
 .note-pill-remove:hover {
   opacity: 1;
   background: rgba(0, 0, 0, 0.15);
+}
+
+/* Custom Tax Dropdown Styling */
+.custom-dropdown-container {
+  position: relative;
+  width: 140px;
+}
+
+.custom-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background-color: var(--clr-surface-hover);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  color: var(--clr-text);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.custom-dropdown-trigger:hover {
+  border-color: var(--clr-primary-light);
+  background-color: var(--clr-surface);
+}
+
+.custom-dropdown-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  width: 150px;
+  background-color: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  max-height: 250px;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.custom-dropdown-group {
+  padding: 6px 16px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--clr-text-muted);
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+
+.custom-dropdown-group:first-child {
+  margin-top: 0;
+}
+
+.custom-dropdown-item {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--clr-text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.custom-dropdown-item:hover {
+  background-color: var(--clr-surface-hover);
+  color: var(--clr-primary);
+}
+
+.custom-dropdown-item.selected {
+  background-color: var(--clr-primary-bg);
+  color: var(--clr-primary-dark);
+  font-weight: 600;
+  border-left: 3px solid var(--clr-primary);
+}
+
+.print-only-invoice {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-only-invoice, .print-only-invoice * {
+    visibility: visible;
+  }
+  .print-only-invoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    display: block !important;
+    background: white;
+    color: black;
+    font-family: sans-serif;
+  }
+  @page {
+    margin: 0;
+  }
+}
+
+/* --- PREVIEW MODAL --- */
+.preview-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.8);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  padding: 40px;
+}
+
+.preview-modal-content {
+  background: white;
+  width: 100%;
+  max-width: 800px;
+  min-height: 1131px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #ddd;
+  border-radius: 4px 4px 0 0;
 }

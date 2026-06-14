@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import { Mail, Lock, User, Phone, Eye, EyeOff } from 'lucide-react';
+import './auth.css';
 
 // Magic Cursor Trail Component (Smooth Distance-based Particle Spawner)
 function CursorTrail() {
